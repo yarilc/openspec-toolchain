@@ -45,6 +45,7 @@ $Tool = 'openspec'
 $Placeholder = '"/openspec-toolchain/bundle.tar"'
 $Wrappers = 'hull-core, hull-amber, hull-jade, hull-slate, hull-quartz or hull-cobalt'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$OnWindows = ([IO.Path]::DirectorySeparatorChar -eq '\')
 
 function Exit-Build([string]$Message) {
     [Console]::Error.WriteLine('build.ps1: ' + $Message)
@@ -246,16 +247,42 @@ if (-not $bundlePath -or -not (Test-Path -LiteralPath $bundlePath -PathType Leaf
 
 $recipeBytes = $Utf8NoBom.GetBytes($recipeText.Replace($Placeholder, (ConvertTo-JsonString $bundlePath)))
 $staged = Join-Path $RecipeDir ('.' + $recipeFileName + '.' + [Guid]::NewGuid().ToString('N') + '.tmp')
+$destinationReadOnly = $false
+if ($OnWindows -and [IO.File]::Exists($recipePath)) {
+    $destinationReadOnly = (([IO.File]::GetAttributes($recipePath) -band [IO.FileAttributes]::ReadOnly) -ne 0)
+}
+$clearedReadOnly = $false
 try {
     [IO.File]::WriteAllBytes($staged, $recipeBytes)
     if ([IO.File]::Exists($recipePath)) {
+        if ($destinationReadOnly) {
+            # File.Replace cannot overwrite a read-only destination; clear it only
+            # for the publication step and restore it here if replacement fails.
+            [IO.File]::SetAttributes($recipePath,
+                [IO.FileAttributes]([IO.File]::GetAttributes($recipePath) -band (-bnot [IO.FileAttributes]::ReadOnly)))
+            $clearedReadOnly = $true
+        }
         # [NullString]::Value: a plain $null would reach .NET as an empty backup path.
         [IO.File]::Replace($staged, $recipePath, [NullString]::Value)
     } else {
         [IO.File]::Move($staged, $recipePath)
     }
+    if ($OnWindows) {
+        # Apply the attribute after publication so the staged file stays writable
+        # for File.Replace; the sandbox projects it as the Linux read-only bits.
+        [IO.File]::SetAttributes($recipePath,
+            [IO.FileAttributes]([IO.File]::GetAttributes($recipePath) -bor [IO.FileAttributes]::ReadOnly))
+    }
 } catch {
     $reason = $_.Exception.Message
+    if ($clearedReadOnly -and [IO.File]::Exists($recipePath)) {
+        try {
+            [IO.File]::SetAttributes($recipePath,
+                [IO.FileAttributes]([IO.File]::GetAttributes($recipePath) -bor [IO.FileAttributes]::ReadOnly))
+        } catch {
+            $reason += '; could not restore the read-only attribute on ' + $recipePath + ': ' + $_.Exception.Message
+        }
+    }
     Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
     Exit-Build ('cannot write ' + $recipePath + ': ' + $reason)
 }

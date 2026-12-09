@@ -108,6 +108,12 @@ function Confirm-Condition([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw ('Assertion failed: ' + $Message) }
 }
 
+function Confirm-WindowsReadOnly([string]$Path) {
+    if ($onWindows) {
+        Confirm-Condition ((Get-Item -LiteralPath $Path -Force).IsReadOnly) ('recipe is not read-only: ' + $Path)
+    }
+}
+
 function Confirm-Refused($Result, [string]$Work, [string]$Expected) {
     Confirm-Condition ($Result.Code -ne 0) 'the build should fail'
     Confirm-Condition ($Result.Stderr.Contains($Expected)) ('stderr lacks "' + $Expected + '": ' + $Result.Stderr)
@@ -154,6 +160,7 @@ Invoke-TestCase 'Default x86_64 build installs the bundle and writes the recipe 
     $text = $utf8.GetString($bytes)
     Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'x86_64' $bundlePath)) 'recipe differs beyond the bundle path'
     Confirm-Condition ((($text | ConvertFrom-Json).sources[1].archive) -ceq $bundlePath) 'archive is not the bundle path'
+    Confirm-WindowsReadOnly $recipePath
     $calls = @(Get-StubCall $work)
     Confirm-Condition ($calls.Count -eq 1) ('assembler calls: ' + $calls.Count)
     $expectedCall = '-3|-I|' + (Join-Path (Join-Path $kit 'tools') 'bundle.py') + '|install|--dest-dir|' + $outDir
@@ -173,8 +180,10 @@ Invoke-TestCase 'aarch64 picks the arm64 recipe and python is used without the p
     $r = Invoke-BuildScript '-Arch arm64 -NoRegisterHint' $work @{} @('python')
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    $text = $utf8.GetString([IO.File]::ReadAllBytes((Join-Path $outDir 'openspec-2.3.0.json')))
+    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $text = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
     Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'aarch64' (Join-Path $outDir 'openspec-2.3.0-bundle-0123456789ab.tar'))) 'aarch64 recipe differs'
+    Confirm-WindowsReadOnly $recipePath
     Confirm-Condition (@(Get-StubCall $work)[0].StartsWith('-I|')) 'python was called with a launcher argument'
     Confirm-Condition (-not $r.Stdout.Contains('--hull-toolchain add')) '-NoRegisterHint printed a command'
 }
@@ -196,11 +205,42 @@ Invoke-TestCase 'A rebuild replaces the recipe' {
     param($work)
     $r = Invoke-BuildScript '-Arch x86_64' $work
     Confirm-Condition ($r.Code -eq 0) ('first build: ' + $r.Stderr)
-    $r = Invoke-BuildScript '-Arch x86_64' $work
-    Confirm-Condition ($r.Code -eq 0) ('second build: ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
+    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $bundlePath = Join-Path $outDir 'openspec-2.3.0-bundle-0123456789ab.tar'
+    Confirm-WindowsReadOnly $recipePath
+    $r = Invoke-BuildScript '-Arch aarch64' $work
+    Confirm-Condition ($r.Code -eq 0) ('second build: ' + $r.Stderr)
+    $text = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
+    Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'aarch64' $bundlePath)) 'the rebuild did not replace the recipe'
+    Confirm-WindowsReadOnly $recipePath
     $names = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name } | Sort-Object)
     Confirm-Condition (($names -join ',') -ceq 'openspec-2.3.0-bundle-0123456789ab.tar,openspec-2.3.0.json') ('files: ' + ($names -join ','))
+}
+
+Invoke-TestCase 'A failed Windows replacement keeps the original read-only recipe' -WindowsOnly {
+    param($work)
+    $r = Invoke-BuildScript '-Arch x86_64' $work
+    Confirm-Condition ($r.Code -eq 0) ('first build: ' + $r.Stderr)
+    $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
+    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $original = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
+    Confirm-WindowsReadOnly $recipePath
+    # A reader handle without FileShare.Delete prevents File.Replace of the
+    # destination while the second build runs.
+    $handle = [IO.File]::Open($recipePath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        $r = Invoke-BuildScript '-Arch aarch64' $work
+    } finally {
+        $handle.Dispose()
+    }
+    Confirm-Condition ($r.Code -ne 0) 'the build should fail when the recipe cannot be replaced'
+    Confirm-Condition ($r.Stderr.Contains('cannot write ' + $recipePath)) ('stderr lacks the recipe diagnostic: ' + $r.Stderr)
+    Confirm-Condition (-not $r.Stdout.Contains('--hull-toolchain add')) 'a failed build printed a command'
+    Confirm-Condition (($utf8.GetString([IO.File]::ReadAllBytes($recipePath))) -ceq $original) 'the original recipe changed'
+    Confirm-WindowsReadOnly $recipePath
+    $staged = @(Get-ChildItem -LiteralPath $outDir -Force | Where-Object { $_.Name.EndsWith('.tmp') })
+    Confirm-Condition ($staged.Count -eq 0) 'a staged file was left behind'
 }
 
 Invoke-TestCase 'Assembler failure prints no command and writes no recipe' {
