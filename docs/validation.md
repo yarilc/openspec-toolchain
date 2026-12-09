@@ -90,3 +90,32 @@ On the same Mac and wrapper, on 2026-12-09:
 ### Unavailable in this session
 
 - The completion tip on a real terminal without `OPENSPEC_NO_COMPLETIONS`, as a control: not run. With the variable set, the operator's terminal run of `init` was reported as expected, without a separate note on the tip.
+
+## `fix-windows-recipe-permissions` (2026-12-09)
+
+### Environment
+
+- A hull session on Linux `aarch64` (Python 3.11.2), with the same workspace and temporary-directory setup as above: `OPENSPEC_TOOLCHAIN_TEST_TMPDIR` pointed to a private `0700` directory on the workspace disk, because `/tmp` is not executable here.
+- PowerShell came from the operator's `localhost/powershell:1.0.0` toolchain image (PowerShell 7.6.11 LTS, PSScriptAnalyzer 1.24.0) on Ubuntu 24.04, run offline. The kit was mounted at `/mnt/kits/openspec-toolchain`; mounting it at `/` breaks the existing test's register-directory heuristic, not the build.
+- hull-core reference: the sibling `HULL_REFERENCE_DIR=/Volumes/SSD1/Workspace/sandboxes/hull-core` checkout, with `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+
+### Results
+
+| Check | Task | Result |
+| --- | --- | --- |
+| `tests/build_ps1_tests.ps1` on PowerShell 7.6.11 on Linux | 2.1 | Pass: 11 passed, 0 failed, 2 skipped. Both skips are Windows-only cases: the new failed replacement of a read-only recipe and the existing UNC path refusal. The rebuild case now builds `aarch64` over the first `x86_64` build and asserts the recipe text was replaced; the first build, rebuild and `-NoRegisterHint` cases check the read-only attribute on Windows. |
+| PSScriptAnalyzer 1.24.0 at warning level on `build.ps1` and `tests/build_ps1_tests.ps1` | 2.1 | Pass: no findings in either file. |
+| Shared publication path | 2.1 | Pass: `build.sh` (`tools/bundle.py install` plus `write_atomic`) and `build.ps1` (staged file plus `File.Move`/`File.Replace`) both publish the same `openspec-2.3.0.json` at the same recipe directory, with the bundle path substituted, LF and UTF-8 without BOM. The change only adds the Windows attribute step around that path; `tests/test_build_sh.py`, `tests/test_recipes.py` and `tests/build_ps1_tests.ps1` cover both publications. |
+| `python3 -m unittest discover -s tests -v` with the maintainer gate and sibling hull-core | 2.1 | Pass: `Ran 72 tests`, `OK`, no skips. |
+| `python3 -m unittest discover -s tests -p test_readme.py` | 1.3 | Pass: 6 tests. |
+| `openspec validate --all --strict` and `openspec validate fix-windows-recipe-permissions --strict` | 2.1 | Pass: 3 items passed, 0 failed; the change is valid. |
+| `git diff --check` | 2.1 | Pass: no whitespace errors. |
+
+### Deferred to after closure
+
+Per the operator's decision, Windows host verification is not part of this change and will be run after closure:
+
+- **Windows PowerShell 5.1 and PowerShell 7 on Windows**: `tests/build_ps1_tests.ps1`, including the read-only attribute assertions and the failed-replacement regression. Both cases are `-WindowsOnly` and were skipped in this Linux session; File.Replace and DrvFS attribute projection cannot be reproduced here.
+- **Windows 11 end to end**: a build and rebuild in one recipe directory with bundle reuse, `hull-opal --hull-toolchain check` and `add` on the generated recipe as-is, and `bash tests/smoke-openspec.sh` in a new session.
+
+Pre-fix reproduction (operator, Windows 11): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/ylat0001/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.

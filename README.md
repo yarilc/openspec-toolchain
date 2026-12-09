@@ -104,7 +104,7 @@ cd C:\Kits\openspec-toolchain
 .\build.ps1
 ```
 
-Parameters of `build.ps1`: `-Arch`, `-RecipeDir` (default `%LOCALAPPDATA%\openspec-toolchain`), `-CaBundle` and `-NoRegisterHint`, with the same meaning as for `build.sh`. The recipe is written in UTF-8 without BOM, with LF line endings, and names the bundle by its Windows drive path, which the Windows entry translates. The script prints PowerShell commands:
+Parameters of `build.ps1`: `-Arch`, `-RecipeDir` (default `%LOCALAPPDATA%\openspec-toolchain`), `-CaBundle` and `-NoRegisterHint`, with the same meaning as for `build.sh`. The recipe is written in UTF-8 without BOM, with LF line endings, and names the bundle by its Windows drive path, which the Windows entry translates. The build sets the Windows read-only attribute on the published JSON before it reports success, so Hull accepts the recipe as generated under default DrvFS permissions. Run the printed `--hull-toolchain add` command directly, without a manual attribute or permission change, after a first build or a rebuild. A rebuild replaces an existing read-only recipe atomically and leaves the new recipe read-only; if replacement fails, the original recipe and its attribute are restored and no command is printed. `-NoRegisterHint` also publishes a read-only recipe. The script prints PowerShell commands:
 
 ```powershell
 Set-Location -LiteralPath 'C:\Kits\openspec-toolchain'
