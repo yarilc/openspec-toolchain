@@ -1,0 +1,47 @@
+{
+  "schema": 3,
+  "name": "openspec",
+  "version": "2.3.0",
+  "sources": [
+    {
+      "url": "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz",
+      "sha256": "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369",
+      "strip_components": 1,
+      "target": "node"
+    },
+    {
+      "archive": "/openspec-toolchain/bundle.tar",
+      "sha256": "42f0fcf7ade9a4b03a0549b76d2290703d8c8969653e57660296e3fb8ca6feac"
+    }
+  ],
+  "path": [
+    "bin"
+  ],
+  "env": {
+    "OPENSPEC_NO_COMPLETIONS": {
+      "value": "1"
+    },
+    "OPENSPEC_NO_UPDATE_CHECK": {
+      "value": "1"
+    },
+    "OPENSPEC_SKILLS_SCOPE": {
+      "value": "project"
+    },
+    "OPENSPEC_TELEMETRY": {
+      "value": "0"
+    }
+  },
+  "state": [
+    ".config/openspec",
+    ".local/share/openspec"
+  ],
+  "notes": [
+    "OpenSpec runs on the toolchain's own Node.js 24.23.0 under node/, which is not on PATH; node on PATH stays the runtime image's.",
+    "The bundle archive was installed by openspec-toolchain build.sh or build.ps1; keep it in place, because --hull-toolchain restore reads it again."
+  ],
+  "check": [
+    "openspec",
+    "--version"
+  ],
+  "default": true
+}
