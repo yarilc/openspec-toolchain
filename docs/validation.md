@@ -1,0 +1,92 @@
+# Validation record
+
+## `add-openspec-toolchain` (2026-12-08)
+
+### Environment
+
+- A hull session on Linux `aarch64` (Debian 12 runtime image, glibc 2.36), Python 3.11.2, GNU tar, with network access granted for the purpose.
+- The session's file systems:
+  - the workspace is `virtiofs`, a disk on the host, with `exec`;
+  - `/tmp` and the home are `tmpfs` mounted `noexec`. Tests that run programs therefore used `OPENSPEC_TOOLCHAIN_TEST_TMPDIR` on the workspace.
+- Containers ran on the session's remote Podman engine (`arm64`).
+- hull-core reference: `main` at merge `07eebfb` (`move-openspec-to-toolchain`, schema 3), used through `HULL_REFERENCE_DIR`.
+
+### Results
+
+| Check | Task | Result |
+| --- | --- | --- |
+| `git check-attr eol -- bundle/openspec build.ps1` | 1.1 | Pass: `lf` for both. |
+| Lockfile generated with `npm install --package-lock-only --ignore-scripts` and a private cache | 1.2 | Pass: lockfile version 3, 66 packages, all `https://registry.npmjs.org/` with sha512 integrity; one nested path, `node_modules/ora/node_modules/chalk`. |
+| Assembler unit tests (`tests/test_bundle.py`) | 2.1–2.6 | Pass: 37 tests (lockfile restrictions, downloads against a local HTTPS server with a test CA, mapping, tar writer, launcher, SHA-256 comparison, tree comparison). |
+| `tools/update-lock.sh 2.3.0` | 2.7 | Pass: "The bundle tree matches the npm tree. OpenSpec 2.3.0: no difference from npm ci." Bundle SHA-256 `42f0fcf7ade9a4b03a0549b76d2290703d8c8969653e57660296e3fb8ca6feac`. The regenerated lockfile was byte-identical to the committed one. |
+| Real bundle with `build.sh`, from empty state, into a directory on `virtiofs` (disk) | 2.8 | Pass: `42f0fcf7ade9a4b03a0549b76d2290703d8c8969653e57660296e3fb8ca6feac`, 17,838,080 bytes. |
+| Real bundle with `tools/bundle.py assemble`, from empty state, into a `tmpfs` directory | 2.8 | Pass: same SHA-256. |
+| Real bundle on other Python versions and file systems: `python:3.9-slim-bookworm` (3.9.25) and `python:3.13-slim-bookworm` (3.13.18), each into the container's own `/tmp` | 2.8 | Pass: same SHA-256 in both. |
+| Recipe content tests (`tests/test_recipes.py`) | 3.1 | Pass. |
+| hull-core `setup/toolchains.py check` on both committed recipes, and refusal of a reserved state path | 3.2 | Pass: both recipes pass and report the two state mounts; `.config/hull-core` as state is refused. |
+| Reference discovery and maintainer gate, on fake checkouts | 3.2 | Pass: the override comes before the sibling; a missing checkout skips, or fails under `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`; a checkout without `setup/family-paths.json` is unsupported. |
+| End to end in the session image: Node.js `24.23.0` linux-arm64 (SHA-256 checked) extracted at `node/` with the bundle into one root, offline, empty `HOME` | 3.3 | Pass: `bin/openspec --version` printed `2.3.0`; `openspec validate --all` on a sample project passed (1 passed, 0 failed); `node/bin/node --version` printed `v24.23.0`; `HOME` stayed empty. |
+| The same root as a fake `/toolchains/openspec`, with `bash tests/smoke-openspec.sh` | 3.3, 5.1 | Pass: "OpenSpec smoke test passed (openspec 2.3.0)"; no temporary file left. |
+| `build.sh` tests (`tests/test_build_sh.py`) with a local fixture registry | 4.1 | Pass: 15 tests, including `check` on the generated recipe for both architectures. |
+| `build.ps1` tests (`tests/build_ps1_tests.ps1`) on PowerShell 7.4.22 | 4.2 | Pass: 11 passed, 0 failed, 1 skipped (the UNC path case runs on Windows only). |
+| PSScriptAnalyzer 1.24.0 at warning level on `build.ps1` and `tests/build_ps1_tests.ps1` | 4.2 | Pass: no findings (after renaming two test helpers). |
+| `build.ps1` with the real assembler: PowerShell 7.4.22 linux-arm64 (release tarball, SHA-256 `ef95973facf60cf735f6d8caef3383394b9e8200cbd078d6068f7e14ca6b9078`) in `python:3.11-slim-bookworm` | 4.2 | Pass: the bundle has SHA-256 `42f0fcf7…6feac`; the recipe names it; a second run reused it. |
+| ShellCheck 0.11.0 (`docker.io/koalaman/shellcheck@sha256:b9389b73c8f26f710a7171cb7d8848a34a9c1e07a7865e727c9ec4ce99f9a83f`, the hull-core pin) at warning level on `build.sh`, `bundle/openspec`, `tools/update-lock.sh` and `tests/smoke-openspec.sh` | 4.3 | Pass: no findings. |
+| Smoke test tests (`tests/test_smoke.py`) against a fake `/toolchains` root | 5.1 | Pass: 5 tests (passing session, missing toolchain, `openspec` from elsewhere, settings and state, cleanup after a failure). |
+| README checks (`tests/test_readme.py`) | 5.2 | Pass: 6 tests. |
+| Full unit suite: `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=<hull-core main> python3 -m unittest discover -s tests -v`, Python 3.11.2 | 6.1 | Pass: `Ran 72 tests`, `OK`, no skips. |
+| The same suite in `python@sha256:37bef657e63aacf134065c4cb4eacdd335a696cb674401d5269d11245a8ac22b` (3.9.25), as uid 1000 | 6.1 | Pass: `Ran 72 tests`, `OK`, no skips. A first run as root failed as expected, because `build.sh` refuses root. |
+| The maintainer gate without a checkout (kit copy with no sibling `hull-core`) | 3.2 | Pass: the two `check` tests skip, naming the missing checkout; with `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1` they fail with the same reason. |
+| `openspec validate --all --strict` and `git diff --check` (on every new file) | 6.2 | Pass: 1 passed, 0 failed; no whitespace errors. |
+
+### PowerShell image
+
+hull-core's `tools/powershell.sh` builds its image from `mcr.microsoft.com/powershell@sha256:663a1728…`, which is `linux/amd64` only. On this `arm64` engine it ran under qemu emulation and PowerShell crashed while the image was built (`System.AccessViolationException`, exit status 134). The checks above therefore ran on:
+- an image built the same way, with the same PSScriptAnalyzer 1.24.0 package (SHA-256 `e86c97d44bb1bc8a1de35e753b85ea1d938f6f9f881639a181507e079bca4556`, checked before and inside the build without network), from `mcr.microsoft.com/dotnet/sdk@sha256:bfb56fb4735f561097c08e529d0cd5fd0e18bf3ae1aacce27c0f20682e9623a1` (`dotnet/sdk:8.0`, multi-architecture, PowerShell 7.4.22);
+- for the run with the real assembler, the PowerShell 7.4.22 release tarball, because the PowerShell images have no Python.
+
+### Unavailable in this session
+
+- **Windows PowerShell 5.1** and PowerShell 7 on Windows, including the UNC path case and `py -3` from the Python launcher: no Windows host.
+- **The `x86_64` toolchain end to end** (task 3.3): the session is `aarch64`. The `x86_64` recipe passed `check`, and its Node.js SHA-256 matches `SHASUMS256.txt` of `v24.23.0`.
+- **Registration with a hull wrapper**: `--hull-toolchain add` needs a wrapper built from the first hull-core release after `hull-ref-12`, which is not tagged yet. This is follow-up after closure.
+- **macOS** in this session: no macOS host. The operator's run on macOS is recorded under the 2026-12-09 entry below.
+
+## `add-openspec-toolchain`, task group 7 (2026-12-09)
+
+Same session environment as above. hull-core reference: `main` at merge `07eebfb`.
+
+### Operator run on macOS (before group 7)
+
+On an Apple Silicon Mac with the `hull` Podman Machine and a hull-core wrapper from `main`:
+- `build.sh` assembled the bundle with SHA-256 `42f0fcf7ade9a4b03a0549b76d2290703d8c8969653e57660296e3fb8ca6feac`, the committed value;
+- `hull-core --hull-toolchain add` downloaded Node.js `24.23.0` linux-arm64, installed the toolchain and printed both notes;
+- `add` printed the two state mounts from `~/.config/hull/shared/.config/hull-toolchain-state/openspec/`, so the bundle path under `~/.config/openspec-toolchain` was visible in the machine.
+
+In a session, `openspec init` then reported "7 skills in ~/.agents/skills/ for every project on this machine" and the completion tip. In the shared state mode the session home is a tmpfs, so those skills were lost when the session ended. This is the defect group 7 fixes.
+
+### Results
+
+| Check | Task | Result |
+| --- | --- | --- |
+| `tests/test_recipes.py` asserts `OPENSPEC_NO_COMPLETIONS=1`, `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_TELEMETRY=0` | 7.1 | Pass (in the full suite below). Both recipes still name bundle SHA-256 `42f0fcf7…6feac`. |
+| hull-core `setup/toolchains.py check` on both recipes, from a directory outside the recipes | 7.1 | Pass: "Toolchain recipe openspec 2.3.0 passes the check." for both. |
+| `tests/test_smoke.py`: the smoke test fails when `OPENSPEC_SKILLS_SCOPE` is `global` or `OPENSPEC_NO_COMPLETIONS` is unset | 7.2 | Pass (in the full suite below). |
+| ShellCheck 0.11.0 (the hull-core pin) at warning level on `build.sh`, `bundle/openspec`, `tools/update-lock.sh` and `tests/smoke-openspec.sh` | 7.2 | Pass: no findings. The image is `linux/amd64` and ran under emulation on the `arm64` engine. |
+| `tests/test_readme.py` | 7.3 | Pass (in the full suite below). |
+| A toolchain root built from a fresh `tools/bundle.py assemble` (SHA-256 `42f0fcf7…6feac`) and Node.js `24.23.0` linux-arm64 (SHA-256 `2887a787…297d7b`); `openspec init --tools claude,codex` in a new Git project with an empty `HOME`, with the four recipe variables | 7.4 | Pass: "7 skills in .agents/skills/ (also in .claude/skills/)". 7 `SKILL.md` files are in the project; `HOME` holds only `.local/share/openspec`. |
+| The same command without `OPENSPEC_SKILLS_SCOPE` | 7.4 | Reproduces the cause: "7 skills in ~/.agents/skills/ for every project on this machine". `HOME` holds `.agents/skills`, `.agents/.skill-lock.json` and `.claude/skills`; the project has no skills. |
+| Completion tip | 7.4 | No tip in either run. The tip is deferred when there is no terminal, so these runs cannot show it. OpenSpec 2.3.0 `dist/core/completion-tip.js` suppresses it when `OPENSPEC_NO_COMPLETIONS === '1'`. An attempt under `script` waited for interactive input and was stopped. |
+| Full unit suite: `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=<hull-core main> python3 -m unittest discover -s tests -v`, Python 3.11.2 | 7.5 | Pass: `Ran 72 tests`, `OK`, no skips. |
+| `openspec validate --all --strict` and `git diff --check` | 7.5 | Pass: 1 passed, 0 failed; no whitespace errors. |
+
+### Operator run on macOS (after group 7)
+
+On the same Mac and wrapper, on 2026-12-09:
+- `build.sh` rewrote the recipe with the two new variables and reused the installed bundle; the printed `add` registered it again;
+- in a new session, `bash tests/smoke-openspec.sh` passed: "✓ spec/greeting", "Totals: 1 passed, 0 failed (1 items)", "OpenSpec smoke test passed (openspec 2.3.0).";
+- `openspec init`, run again in the project set up before group 7, wrote the skills into the project, as expected (operator's report).
+
+### Unavailable in this session
+
+- The completion tip on a real terminal without `OPENSPEC_NO_COMPLETIONS`, as a control: not run. With the variable set, the operator's terminal run of `init` was reported as expected, without a separate note on the tip.
