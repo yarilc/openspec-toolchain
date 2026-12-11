@@ -8,12 +8,12 @@ Provides dual-architecture schema 3 toolchain recipes that bring the OpenSpec CL
 
 ### Requirement: Dual-architecture schema 3 recipes
 The kit SHALL commit two schema 3 recipes: `recipes/openspec.x86_64.json` and `recipes/openspec.aarch64.json`. Both SHALL be named `openspec`, with version `2.3.0`, and SHALL have exactly two sources, in this order:
-1. the nodejs.org Node.js `24.23.0` Linux `.tar.xz` archive for the recipe's architecture, pinned by SHA-256, with `strip_components: 1` and target `node`;
+1. the nodejs.org Node.js `24.24.0` Linux `.tar.xz` archive for the recipe's architecture, pinned by SHA-256, with `strip_components: 1` and target `node`;
 2. the local bundle archive, pinned by the committed bundle SHA-256.
 
-#### Scenario: Recipes pin Node.js 24.23.0
+#### Scenario: Recipes pin Node.js 24.24.0
 - **WHEN** a test inspects the two recipes
-- **THEN** they pin `https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz` (SHA-256 `2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369`) and `https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-arm64.tar.xz` (SHA-256 `2887a787e600588c0bac69748f8544b5627aff1e6957634225e6f59940297d7b`) at target `node`
+- **THEN** they pin `https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz` (SHA-256 `e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17`) and `https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz` (SHA-256 `1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31`) at target `node`
 - **AND** both name the same bundle SHA-256
 
 ### Requirement: Recipe session settings

@@ -48,7 +48,7 @@ The bundle SHALL be a tar archive holding:
 The launcher SHALL run `lib/openspec/node_modules/@fission-ai/openspec/bin/openspec.js` with the toolchain's own `node/bin/node`, passing every argument. No package script SHALL run.
 
 #### Scenario: Launcher runs the bundled CLI
-- **WHEN** the bundle and a Node.js `24.23.0` Linux archive are extracted into one root, with Node.js at `node/`, and `bin/openspec --version` runs
+- **WHEN** the bundle and a Node.js `24.24.0` Linux archive are extracted into one root, with Node.js at `node/`, and `bin/openspec --version` runs
 - **THEN** it prints `2.3.0` without network access
 
 #### Scenario: Unsafe package content

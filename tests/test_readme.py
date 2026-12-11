@@ -62,7 +62,7 @@ class ReadmeTests(unittest.TestCase):
                 self.assertIn(f"`{variable}={item['value']}`", README)
             for state in recipe['state']:
                 self.assertIn(f'`{state}`', README)
-        self.assertIn('Node.js `24.23.0`', README)
+        self.assertIn('Node.js `24.24.0`', README)
 
     def test_printed_commands_match_the_scripts(self):
         self.assertIn('hull-core --hull-toolchain add', BUILD_SH)
