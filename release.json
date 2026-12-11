@@ -1,0 +1,1 @@
+{"name": "openspec-toolchain", "smoke": ["tests/smoke-openspec.sh"]}

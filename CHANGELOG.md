@@ -13,3 +13,7 @@ First stable release. Pinned components:
 
 - OpenSpec 2.3.0 (offline bundle)
 - Node.js 24.24.0 runtime under `node/` (SHA-256 pinned)
+
+### Release process
+
+- Published as a GitHub Release with reproducible source archives, `SHA256SUMS` and build provenance attestations, gated by kit CI and the operator smoke record `release-smoke.json` (x86_64 and aarch64).
