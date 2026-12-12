@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "runs": [
+    {
+      "arch": "aarch64",
+      "commit": "f013b8d698f39cdc1a2f991de2e37a464be6cc91",
+      "date": "2026-12-11",
+      "operator": "yarilc",
+      "host": "r2m6 (macOS Apple Silicon, Podman machine)",
+      "tests": {
+        "tests/smoke-openspec.sh": "pass"
+      }
+    },
+    {
+      "arch": "x86_64",
+      "commit": "f013b8d698f39cdc1a2f991de2e37a464be6cc91",
+      "date": "2026-12-11",
+      "operator": "yarilc",
+      "host": "Windows 11 x86_64, Podman machine",
+      "tests": {
+        "tests/smoke-openspec.sh": "pass"
+      }
+    }
+  ]
+}
