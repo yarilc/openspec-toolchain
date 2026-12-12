@@ -255,7 +255,8 @@ Invoke-TestCase 'Assembler failure prints no command and writes no recipe' {
 
 Invoke-TestCase 'Missing Python is refused before writing' {
     param($work)
-    $r = Invoke-BuildScript '-Arch x86_64' $work @{} @()
+    # Only the empty stub directory on PATH: a system python, as on CI runners, must not be found.
+    $r = Invoke-BuildScript '-Arch x86_64' $work @{ PATH = (Join-Path $work 'bin') } @()
     Confirm-Refused $r $work 'Python 3.9 or later is required'
 }
 
