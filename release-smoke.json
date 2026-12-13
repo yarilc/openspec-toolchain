@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runs": [
     {
       "arch": "aarch64",
-      "commit": "793cdd1fa09aeb1b019163744e493c537f3c32f5",
+      "commit": "46e1542e68fc1e0540946fbc03337641ab1e1768",
       "date": "2026-12-13",
       "operator": "yarilc",
       "host": "r2m6 (macOS Apple Silicon, Podman machine)",
@@ -13,7 +13,7 @@
     },
     {
       "arch": "x86_64",
-      "commit": "d652d7724438ede8db767577d0af35a88898a2ff",
+      "commit": "46e1542e68fc1e0540946fbc03337641ab1e1768",
       "date": "2026-12-13",
       "operator": "yarilc",
       "host": "Windows 11 x86_64, Podman machine",
