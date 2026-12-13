@@ -13,8 +13,8 @@
     },
     {
       "arch": "x86_64",
-      "commit": "f013b8d698f39cdc1a2f991de2e37a464be6cc91",
-      "date": "2026-12-11",
+      "commit": "d652d7724438ede8db767577d0af35a88898a2ff",
+      "date": "2026-12-13",
       "operator": "yarilc",
       "host": "Windows 11 x86_64, Podman machine",
       "tests": {
