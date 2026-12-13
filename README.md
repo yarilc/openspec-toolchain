@@ -46,10 +46,10 @@ The wrapper mounts each state path at its native place in the session home (`~/.
 
 ## Operators
 
-Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-jade`, `hull-slate`, `hull-quartz` or `hull-cobalt`) shares one host toolchain library. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.3.0.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
+Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) shares one host toolchain library. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.3.0.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
 
 Prerequisites on every platform:
-- **a hull wrapper that supports schema 3 recipes**: a hull-core reference release after `hull-ref-12`, or a wrapper that adopted it. Older wrappers refuse the recipe and name the schema;
+- **a Hull wrapper at `v1.1.0` or later**, which supports schema 3 recipes. Older wrappers refuse the recipe and name the schema;
 - **Python 3.9 or later** on the host, including Windows, where hull itself does not need Python;
 - HTTPS access to `registry.npmjs.org` during the build and to `nodejs.org` during `--hull-toolchain add`. On a network that re-signs TLS, pass the CA bundle with `--ca-bundle FILE` / `-CaBundle FILE` for the build, and enable host CA trust in `--hull-setup` for `add`;
 - about 120 MB of library space per toolchain, mostly Node.js. The bundle file itself is about 17 MB.

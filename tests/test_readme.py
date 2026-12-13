@@ -77,6 +77,12 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn(variable, README)
         self.assertIn('tools/update-lock.sh <version>', README)
 
+    def test_hull_prerequisite_names_a_product_release(self):
+        # Schema 3 recipes need Hull v1.1.0; operators install product releases, not reference tags.
+        self.assertIn('**a Hull wrapper at `v1.1.0` or later**', README)
+        self.assertNotIn('hull-ref-', README)
+        self.assertIn('`hull-opal`', README)
+
 
 if __name__ == '__main__':
     unittest.main()
