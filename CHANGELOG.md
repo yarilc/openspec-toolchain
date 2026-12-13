@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When the kit has no `tests/` directory to register from, `build.sh` and `build.ps1` now tell the operator to move the kit into a subdirectory such as `~/kits/` or `C:\Kits\`, instead of cloning it again.
 - The release packaging (hull-core `kit-ref-4`) refuses a README whose release archive names or download paths name another version than `VERSION`, or that names no archive of `VERSION`.
 
+### Fixed
+
+- The `build.ps1` test "A rebuild replaces the recipe" compares the recipe directory's file names in ordinal order, so it also passes on Windows PowerShell 5.1, whose culture-sensitive sort placed the hyphen differently.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed

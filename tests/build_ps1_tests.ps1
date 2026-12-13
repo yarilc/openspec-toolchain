@@ -214,7 +214,9 @@ Invoke-TestCase 'A rebuild replaces the recipe' {
     $text = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
     Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'aarch64' $bundlePath)) 'the rebuild did not replace the recipe'
     Confirm-WindowsReadOnly $recipePath
-    $names = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name } | Sort-Object)
+    # Ordinal order: Windows PowerShell 5.1 sorts the hyphen differently by culture.
+    [string[]]$names = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name })
+    [Array]::Sort($names, [StringComparer]::Ordinal)
     Confirm-Condition (($names -join ',') -ceq 'openspec-2.3.0-bundle-0123456789ab.tar,openspec-2.3.0.json') ('files: ' + ($names -join ','))
 }
 
