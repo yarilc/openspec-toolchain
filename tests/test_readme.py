@@ -9,6 +9,9 @@ from kit_support import ROOT, bundle
 README = (ROOT / 'README.md').read_text(encoding='utf-8')
 BUILD_SH = (ROOT / 'build.sh').read_text(encoding='utf-8')
 BUILD_PS1 = (ROOT / 'build.ps1').read_text(encoding='utf-8')
+KIT = 'openspec-toolchain'
+VERSION = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+MAINTAINERS = '\n## Maintainers: working from a clone\n'
 
 
 def sh_options():
@@ -66,9 +69,9 @@ class ReadmeTests(unittest.TestCase):
 
     def test_printed_commands_match_the_scripts(self):
         self.assertIn('hull-core --hull-toolchain add', BUILD_SH)
-        self.assertIn("cd /home/me/kits/openspec-toolchain && hull-core --hull-toolchain add", README)
+        self.assertIn(f"cd /home/me/kits/{KIT}-v{VERSION} && hull-core --hull-toolchain add", README)
         self.assertIn("Set-Location -LiteralPath '", BUILD_PS1)
-        self.assertIn("Set-Location -LiteralPath 'C:\\Kits\\openspec-toolchain'", README)
+        self.assertIn(f"Set-Location -LiteralPath 'C:\\Kits\\{KIT}-v{VERSION}'", README)
         self.assertIn("hull-core --hull-toolchain add 'C:\\Users\\me\\AppData\\Local\\openspec-toolchain\\openspec-2.3.0.json'",
                       README)
 
@@ -82,6 +85,43 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn('**a Hull wrapper at `v1.1.0` or later**', README)
         self.assertNotIn('hull-ref-', README)
         self.assertIn('`hull-opal`', README)
+
+    def test_readme_installs_the_release_of_version(self):
+        operator, heading, maintainers = README.partition(MAINTAINERS)
+        self.assertTrue(heading, 'missing maintainer section')
+        for repo_only in ('git clone', 'git pull', 'tests/', 'tests\\', 'unittest', 'this checkout', 'update-lock'):
+            with self.subTest(repo_only=repo_only):
+                self.assertNotIn(repo_only, operator)
+        self.assertIn(f'git clone https://github.com/yarilc/{KIT}.git', maintainers)
+        self.assertIn('git pull', maintainers)
+        for kept in ('## Old bundles', '### Managing the toolchain'):
+            self.assertIn(kept, operator)
+        for kept in ('### Session smoke test', '### Updating OpenSpec', '### Release steps'):
+            self.assertIn(kept, maintainers)
+        download = f'https://github.com/yarilc/{KIT}/releases/download/v{VERSION}/'
+        attestation = f'--signer-workflow yarilc/{KIT}/.github/workflows/release.yml'
+        sections = {
+            '### Linux and WSL2': (f'{download}{KIT}-v{VERSION}.tar.gz', f"grep ' {KIT}-v{VERSION}.tar.gz$' SHA256SUMS | sha256sum -c -",
+                                   f'tar -xzf {KIT}-v{VERSION}.tar.gz', f'cd ~/kits/{KIT}-v{VERSION}'),
+            '### Windows (Podman Machine)': (f'{download}{KIT}-v{VERSION}.zip', 'Get-FileHash', 'Unblock-File',
+                                             f'Expand-Archive -LiteralPath {KIT}-v{VERSION}.zip -DestinationPath C:\\Kits',
+                                             f'Set-Location -LiteralPath C:\\Kits\\{KIT}-v{VERSION}'),
+            '### macOS (Apple Silicon Podman Machine)': (f'{download}{KIT}-v{VERSION}.tar.gz',
+                                                         f"grep ' {KIT}-v{VERSION}.tar.gz$' SHA256SUMS | shasum -a 256 -c -",
+                                                         f'cd ~/kits/{KIT}-v{VERSION}'),
+        }
+        starts = {title: operator.index(title + '\n') for title in sections}
+        for title, start in starts.items():
+            end = min([operator.index('\n## ', start)] + [other for other in starts.values() if other > start])
+            section = operator[start:end]
+            for expected in ('#### Install from a release', f'{download}SHA256SUMS', 'gh attestation verify',
+                             attestation, *sections[title]):
+                with self.subTest(section=title, expected=expected):
+                    self.assertIn(expected, section)
+        for expected in ('does not prove where the archive came from', '## Upgrading and rolling back',
+                         'hull-core --hull-toolchain verify openspec'):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, operator)
 
 
 if __name__ == '__main__':

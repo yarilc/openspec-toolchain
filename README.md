@@ -58,13 +58,38 @@ Prerequisites on every platform:
 
 **Keep the installed bundle where the build wrote it.** The recipe names the bundle by its absolute path and SHA-256, and `--hull-toolchain add` and `--hull-toolchain restore` read it from there. See [Old bundles](#old-bundles).
 
+### Releases
+
+Install the kit from its [GitHub Releases](https://github.com/yarilc/openspec-toolchain/releases), not from a clone: `main` can hold changes that no release has smoke-tested yet. Each release publishes the kit in two formats, `openspec-toolchain-vX.Y.Z.tar.gz` and `openspec-toolchain-vX.Y.Z.zip`, with `SHA256SUMS` and a build provenance attestation for each archive. The archive holds everything the operator steps below use; tests, planning files and CI configuration stay in the repository.
+
+The steps below install version `1.0.1`, the version of this README. Before you run the archive's files, verify both:
+- **Checksum:** detects a damaged or incomplete download.
+- **Attestation:** `gh attestation verify` checks, with the [GitHub CLI](https://cli.github.com/), that the archive was built by this repository's release workflow. If you cannot install the GitHub CLI, the checksum alone still detects a damaged download, but it does not prove where the archive came from.
+
+Each archive extracts into its own versioned directory, such as `openspec-toolchain-v1.0.1/`. Extract it under a kit directory such as `~/kits/` or `C:\Kits\`, never directly in your home directory: `build.sh` and `build.ps1` stop there and ask you to move the kit into a subdirectory.
+
 ### Linux and WSL2
 
 Use this on a native Linux host (`x86_64` or `aarch64`) or in a standalone WSL2 distribution that runs its own rootless Podman and Linux wrapper. On standalone WSL2, keep the kit and the recipe directory on the WSL2 file system (`~/...`), not under `/mnt/c`.
 
+#### Install from a release
+
+Download the release into `~/kits`, verify it and extract it:
+
 ```bash
-git clone https://github.com/yarilc/openspec-toolchain.git ~/kits/openspec-toolchain
-cd ~/kits/openspec-toolchain
+mkdir -p ~/kits && cd ~/kits
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.tar.gz
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
+grep ' openspec-toolchain-v1.0.1.tar.gz$' SHA256SUMS | sha256sum -c -
+gh attestation verify openspec-toolchain-v1.0.1.tar.gz --repo yarilc/openspec-toolchain \
+  --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
+tar -xzf openspec-toolchain-v1.0.1.tar.gz
+```
+
+Then build from the extracted directory:
+
+```bash
+cd ~/kits/openspec-toolchain-v1.0.1
 ./build.sh
 ```
 
@@ -74,21 +99,34 @@ Options of `build.sh`:
 - `--ca-bundle FILE`: verify the downloads with this CA bundle instead of the system trust store;
 - `--no-register-hint`: omit the installed paths and the registration command.
 
-The script refuses to run as root. With the clone in `~/kits/openspec-toolchain`, it installs `openspec-2.3.0-bundle-42f0fcf7ade9.tar` and `openspec-2.3.0.json` in `~/.config/openspec-toolchain` and prints:
+The script refuses to run as root. With the kit in `~/kits/openspec-toolchain-v1.0.1`, it installs `openspec-2.3.0-bundle-42f0fcf7ade9.tar` and `openspec-2.3.0.json` in `~/.config/openspec-toolchain` and prints:
 
 ```bash
-cd /home/me/kits/openspec-toolchain && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.3.0.json
+cd /home/me/kits/openspec-toolchain-v1.0.1 && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.3.0.json
 ```
 
-Any wrapper works in place of `hull-core`. If the kit's parent directory contains the recipe directory (for example a clone directly in `~`), the command runs from the kit's `tests` directory instead.
+Any wrapper works in place of `hull-core`.
 
 ### macOS (Apple Silicon Podman Machine)
 
-From a native macOS terminal, with a running Podman Machine and a configured macOS wrapper:
+#### Install from a release
+
+From a native macOS terminal, with a running Podman Machine and a configured macOS wrapper, download the release into `~/kits`, verify it and extract it (macOS uses `shasum -a 256` for the checksum):
 
 ```bash
-git clone https://github.com/yarilc/openspec-toolchain.git ~/kits/openspec-toolchain
-cd ~/kits/openspec-toolchain
+mkdir -p ~/kits && cd ~/kits
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.tar.gz
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
+grep ' openspec-toolchain-v1.0.1.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+gh attestation verify openspec-toolchain-v1.0.1.tar.gz --repo yarilc/openspec-toolchain \
+  --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
+tar -xzf openspec-toolchain-v1.0.1.tar.gz
+```
+
+Then build from the extracted directory:
+
+```bash
+cd ~/kits/openspec-toolchain-v1.0.1
 ./build.sh
 ```
 
@@ -98,16 +136,38 @@ cd ~/kits/openspec-toolchain
 
 Prerequisites: a running Podman Machine with the WSL provider and a configured wrapper; Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for example `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`); Python 3.9 or later from python.org, found as `py -3` or `python`; the kit and the recipe directory on a local drive letter (`C:\...`; UNC paths are refused).
 
+#### Install from a release
+
+From PowerShell, download the release into `C:\Kits`, compare the archive with its `SHA256SUMS` line, verify its attestation and extract it:
+
 ```powershell
-git clone https://github.com/yarilc/openspec-toolchain.git C:\Kits\openspec-toolchain
-cd C:\Kits\openspec-toolchain
+New-Item -ItemType Directory -Force -Path C:\Kits | Out-Null
+Set-Location -LiteralPath C:\Kits
+Invoke-WebRequest -UseBasicParsing -OutFile openspec-toolchain-v1.0.1.zip -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.zip
+Invoke-WebRequest -UseBasicParsing -OutFile SHA256SUMS -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath openspec-toolchain-v1.0.1.zip).Hash.ToLowerInvariant()
+if (-not (Get-Content -LiteralPath SHA256SUMS | Where-Object { $_ -eq "$hash  openspec-toolchain-v1.0.1.zip" })) { throw 'openspec-toolchain-v1.0.1.zip does not match SHA256SUMS' }
+gh attestation verify openspec-toolchain-v1.0.1.zip --repo yarilc/openspec-toolchain --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
+Expand-Archive -LiteralPath openspec-toolchain-v1.0.1.zip -DestinationPath C:\Kits
+```
+
+If you downloaded the archive with a browser instead, Windows marks the extracted scripts as downloaded from the internet and `RemoteSigned` refuses to run them. After verifying the archive, unblock them once:
+
+```powershell
+Get-ChildItem -LiteralPath C:\Kits\openspec-toolchain-v1.0.1 -Recurse | Unblock-File
+```
+
+Then build from the extracted directory:
+
+```powershell
+Set-Location -LiteralPath C:\Kits\openspec-toolchain-v1.0.1
 .\build.ps1
 ```
 
 Parameters of `build.ps1`: `-Arch`, `-RecipeDir` (default `%LOCALAPPDATA%\openspec-toolchain`), `-CaBundle` and `-NoRegisterHint`, with the same meaning as for `build.sh`. The recipe is written in UTF-8 without BOM, with LF line endings, and names the bundle by its Windows drive path, which the Windows entry translates. The build sets the Windows read-only attribute on the published JSON before it reports success, so Hull accepts the recipe as generated under default DrvFS permissions. Run the printed `--hull-toolchain add` command directly, without a manual attribute or permission change, after a first build or a rebuild. A rebuild replaces an existing read-only recipe atomically and leaves the new recipe read-only; if replacement fails, the original recipe and its attribute are restored and no command is printed. `-NoRegisterHint` also publishes a read-only recipe. The script prints PowerShell commands:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Kits\openspec-toolchain'
+Set-Location -LiteralPath 'C:\Kits\openspec-toolchain-v1.0.1'
 hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\openspec-toolchain\openspec-2.3.0.json'
 ```
 
@@ -121,6 +181,8 @@ hull-core --hull-toolchain verify openspec
 hull-core --hull-toolchain remove openspec     # keeps the toolchain state
 ```
 
+Inside a new session, `openspec --version` prints `2.3.0` offline. To check that the state persists, change a setting with `openspec config set <key> <value>` in one session and look for it with `openspec config list` in the next.
+
 ## Old bundles
 
 The bundle file name carries the first 12 hex digits of its SHA-256: `openspec-<version>-bundle-<sha256[:12]>.tar`. The build:
@@ -132,10 +194,21 @@ After an upgrade, older bundles stay in the recipe directory. A recipe that the 
 
 ## Upgrading and rolling back
 
-- **Upgrade:** update the kit (`git pull`), run `./build.sh` or `.\build.ps1` again, then run the printed `--hull-toolchain add` command. Start a new session.
-- **Roll back:** run `--hull-toolchain add` with a previously generated recipe whose bundle is still in place, or check out the previous kit release and build it again.
+- **Upgrade:** install the new release next to the current one, as in your platform's section, for example into `~/kits/openspec-toolchain-vX.Y.Z/` or `C:\Kits\openspec-toolchain-vX.Y.Z\`. Run its `./build.sh` or `.\build.ps1`, then the printed `--hull-toolchain add` command, and start a new session. Keep the previous directory until you no longer need to roll back, then delete it with its archive.
+- **Roll back:** run `--hull-toolchain add` with a previously generated recipe whose bundle is still in place, or run `./build.sh` or `.\build.ps1` again in the previous version's directory and then its printed command.
 
-## Session smoke test
+## Maintainers: working from a clone
+
+Kit maintainers work from a clone of `main`, which can hold unreleased changes:
+
+```bash
+git clone https://github.com/yarilc/openspec-toolchain.git ~/kits/openspec-toolchain
+cd ~/kits/openspec-toolchain
+```
+
+Update the clone with `git pull`. Build and register from the clone as an operator does from a release. If the kit's parent directory contains the recipe directory (for example a clone directly in `~`), the printed command runs from the kit's `tests` directory instead.
+
+### Session smoke test
 
 In a new session started after `add`, in an offline session if you can:
 
@@ -143,9 +216,7 @@ In a new session started after `add`, in an offline session if you can:
 bash tests/smoke-openspec.sh
 ```
 
-It checks that `openspec` is `/toolchains/openspec/bin/openspec` and prints `2.3.0`, that `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_TELEMETRY=0`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_NO_COMPLETIONS=1` are set, that both state paths are writable directories, and that `openspec validate --all` passes on a temporary sample project. It removes its temporary files. To check that the state persists, change a setting with `openspec config set <key> <value>` in one session and look for it with `openspec config list` in the next.
-
-## Maintainers
+It checks that `openspec` is `/toolchains/openspec/bin/openspec` and prints `2.3.0`, that `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_TELEMETRY=0`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_NO_COMPLETIONS=1` are set, that both state paths are writable directories, and that `openspec validate --all` passes on a temporary sample project. It removes its temporary files.
 
 ### Host unit tests
 
@@ -183,21 +254,7 @@ OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull-core \
 
 Then run ShellCheck on `build.sh`, `bundle/openspec`, `tools/update-lock.sh` and `tests/smoke-openspec.sh`, PSScriptAnalyzer and the PowerShell tests on `build.ps1`, and record the results in `docs/validation.md`.
 
-## Releases
-
-Each kit version is published as a GitHub Release of
-[`yarilc/openspec-toolchain`](https://github.com/yarilc/openspec-toolchain/releases) with a source
-archive in two formats (`openspec-toolchain-vX.Y.Z.tar.gz` and `.zip`), `SHA256SUMS` and
-a build provenance attestation for each file. Download the archive and
-`SHA256SUMS`, then verify them before use:
-
-```bash
-sha256sum -c --ignore-missing SHA256SUMS
-gh attestation verify openspec-toolchain-vX.Y.Z.tar.gz --repo yarilc/openspec-toolchain
-```
-
-The archive holds the files an operator needs to build and register the
-toolchain; tests, planning files and CI configuration stay in the repository.
+A release bumps `VERSION` and updates this README's release names and download paths to the new version in the same commit: the release packaging refuses a README that names another version.
 
 Before a version is tagged, an operator runs the offline smoke tests
 (`tests/smoke-openspec.sh`) in Hull sessions on x86_64 and on aarch64 and records both runs in

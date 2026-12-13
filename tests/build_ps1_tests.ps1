@@ -273,6 +273,26 @@ Invoke-TestCase 'Recipe directory inside the kit is refused' {
     Confirm-Condition (-not (Test-Path -LiteralPath (Join-Path $kit 'out'))) 'a directory was created in the kit'
 }
 
+Invoke-TestCase 'A kit placed directly in the home directory without tests is refused' {
+    param($work)
+    $fakeHome = Join-Path $work 'home'
+    $kitCopy = Join-Path $fakeHome 'openspec-toolchain-v1.0.1'
+    [void][IO.Directory]::CreateDirectory($kitCopy)
+    Copy-Item -LiteralPath $buildScript -Destination (Join-Path $kitCopy 'build.ps1')
+    foreach ($name in @('recipes', 'tools', 'bundle')) {
+        Copy-Item -LiteralPath (Join-Path $kit $name) -Destination (Join-Path $kitCopy $name) -Recurse
+    }
+    $buildScript = Join-Path $kitCopy 'build.ps1'
+    $localAppData = Join-Path (Join-Path $fakeHome 'AppData') 'Local'
+    $r = Invoke-BuildScript '-Arch x86_64' $work @{ LOCALAPPDATA = $localAppData }
+    $expected = 'the kit has no tests directory (' + (Join-Path $kitCopy 'tests') + '); move the kit into a subdirectory such as C:\Kits\ and run the build again'
+    Confirm-Condition ($r.Code -ne 0) 'the build should fail'
+    Confirm-Condition ($r.Stderr.Contains($expected)) ('missing relocation guidance: ' + $r.Stderr)
+    Confirm-Condition (-not $r.Stdout.Contains('--hull-toolchain add')) 'a failed build printed a command'
+    Confirm-Condition (@(Get-StubCall $work).Count -eq 0) 'the assembler ran'
+    Confirm-Condition (-not (Test-Path -LiteralPath (Join-Path $localAppData 'openspec-toolchain'))) 'the recipe directory was created'
+}
+
 Invoke-TestCase 'Unsupported architecture is refused' {
     param($work)
     Confirm-Refused (Invoke-BuildScript '-Arch riscv64' $work) $work "unsupported architecture 'riscv64'"

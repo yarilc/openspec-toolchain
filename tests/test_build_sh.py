@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import unittest
 
@@ -86,6 +87,16 @@ class BuildShTests(unittest.TestCase):
         recipe_path = self.recipe_dir / 'openspec-2.3.0.json'
         self.assertIn(f'cd {shlex.quote(str(kit))} && hull-core --hull-toolchain add {shlex.quote(str(recipe_path))}',
                       result.stdout)
+
+    def test_kit_in_home_without_tests_directory_is_refused(self):
+        version = (Path(__file__).resolve().parents[1] / 'VERSION').read_text().strip()
+        kit = self.home / f'openspec-toolchain-v{version}'
+        self.kit.rename(kit)
+        shutil.rmtree(kit / 'tests')
+        result = self.build(kit=kit)
+        self.assert_refused(result, f'the kit has no tests directory ({kit / "tests"}); move the kit into a '
+                                    'subdirectory such as ~/kits/ and run the build again')
+        self.assertEqual(sorted(path.name for path in self.home.iterdir()), [kit.name])
 
     def test_rebuild_reuses_the_bundle_without_downloads(self):
         self.assertEqual(self.build().returncode, 0)

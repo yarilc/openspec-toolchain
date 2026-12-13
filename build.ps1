@@ -216,7 +216,7 @@ if ($kitParent) { $kitParent = Get-FullPath $kitParent }
 if (-not $kitParent -or (Test-Inside $recipePath $kitParent)) {
     $registerDir = Join-Path $kit 'tests'
     if (-not (Test-Path -LiteralPath $registerDir -PathType Container)) {
-        Exit-Build ('the kit has no tests directory (' + $registerDir + '); clone the kit again')
+        Exit-Build ('the kit has no tests directory (' + $registerDir + '); move the kit into a subdirectory such as C:\Kits\ and run the build again')
     }
 }
 
