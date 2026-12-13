@@ -3,8 +3,8 @@
   "runs": [
     {
       "arch": "aarch64",
-      "commit": "f013b8d698f39cdc1a2f991de2e37a464be6cc91",
-      "date": "2026-12-11",
+      "commit": "793cdd1fa09aeb1b019163744e493c537f3c32f5",
+      "date": "2026-12-13",
       "operator": "yarilc",
       "host": "r2m6 (macOS Apple Silicon, Podman machine)",
       "tests": {
