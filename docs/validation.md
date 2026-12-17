@@ -97,7 +97,7 @@ On the same Mac and wrapper, on 2026-12-09:
 
 - A hull session on Linux `aarch64` (Python 3.11.2), with the same workspace and temporary-directory setup as above: `OPENSPEC_TOOLCHAIN_TEST_TMPDIR` pointed to a private `0700` directory on the workspace disk, because `/tmp` is not executable here.
 - PowerShell came from the operator's `localhost/powershell:1.0.0` toolchain image (PowerShell 7.6.11 LTS, PSScriptAnalyzer 1.24.0) on Ubuntu 24.04, run offline. The kit was mounted at `/mnt/kits/openspec-toolchain`; mounting it at `/` breaks the existing test's register-directory heuristic, not the build.
-- hull-core reference: the sibling `HULL_REFERENCE_DIR=/Volumes/SSD1/Workspace/sandboxes/hull-core` checkout, with `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+- hull-core reference: the sibling `HULL_REFERENCE_DIR=<workspace>/hull-core` checkout, with `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`.
 
 ### Results
 
@@ -118,4 +118,4 @@ Per the operator's decision, Windows host verification is not part of this chang
 - **Windows PowerShell 5.1 and PowerShell 7 on Windows**: `tests/build_ps1_tests.ps1`, including the read-only attribute assertions and the failed-replacement regression. Both cases are `-WindowsOnly` and were skipped in this Linux session; File.Replace and DrvFS attribute projection cannot be reproduced here.
 - **Windows 11 end to end**: a build and rebuild in one recipe directory with bundle reuse, `hull-opal --hull-toolchain check` and `add` on the generated recipe as-is, and `bash tests/smoke-openspec.sh` in a new session.
 
-Pre-fix reproduction (operator, Windows 11): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/ylat0001/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
+Pre-fix reproduction (operator, Windows 11, profile anonymized): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/operator/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
