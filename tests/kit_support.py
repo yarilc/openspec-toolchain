@@ -67,7 +67,7 @@ def lockfile(entries, root_dependencies=None):
     return {'name': 'openspec-toolchain-bundle', 'lockfileVersion': 3, 'requires': True, 'packages': packages}
 
 
-def fixture_packages(openspec_version='2.3.0'):
+def fixture_packages(openspec_version='2.4.1'):
     """A small dependency tree like the real one: {lockfile path: (name, version, tarball)}."""
     return {
         'node_modules/@fission-ai/openspec': ('@fission-ai/openspec', openspec_version, make_tgz({
@@ -84,7 +84,7 @@ def fixture_packages(openspec_version='2.3.0'):
 
 def fixture_lock(packages):
     return lockfile({path: lock_entry(name, version, data) for path, (name, version, data) in packages.items()},
-                    {'@fission-ai/openspec': '2.3.0'})
+                    {'@fission-ai/openspec': '2.4.1'})
 
 
 class Registry:

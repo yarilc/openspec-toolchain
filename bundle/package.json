@@ -2,6 +2,6 @@
   "name": "openspec-toolchain-bundle",
   "private": true,
   "dependencies": {
-    "@fission-ai/openspec": "2.3.0"
+    "@fission-ai/openspec": "2.4.1"
   }
 }

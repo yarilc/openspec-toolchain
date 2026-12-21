@@ -7,11 +7,11 @@ Produces the OpenSpec CLI bundle from a committed npm lockfile as one byte-ident
 ## Requirements
 
 ### Requirement: Pinned dependency tree
-The kit SHALL commit an npm lockfile (version 3) pinning `@fission-ai/openspec` `2.3.0` and every runtime dependency. Each package SHALL have an `https://registry.npmjs.org/` tarball URL and a sha512 integrity value. The lockfile SHALL hold no development dependencies.
+The kit SHALL commit an npm lockfile (version 3) pinning `@fission-ai/openspec` `2.4.1` and every runtime dependency. Each package SHALL have an `https://registry.npmjs.org/` tarball URL and a sha512 integrity value. The lockfile SHALL hold no development dependencies.
 
 #### Scenario: Lockfile inspected by a test
 - **WHEN** a test reads the committed lockfile
-- **THEN** it names `@fission-ai/openspec` `2.3.0`, and every package entry has a registry tarball URL and a sha512 integrity value
+- **THEN** it names `@fission-ai/openspec` `2.4.1`, and every package entry has a registry tarball URL and a sha512 integrity value
 
 ### Requirement: Unsupported lockfile entries stop the build
 Assembly SHALL support only plain registry packages. It SHALL fail, naming the package and the reason, if an entry:
@@ -49,7 +49,7 @@ The launcher SHALL run `lib/openspec/node_modules/@fission-ai/openspec/bin/opens
 
 #### Scenario: Launcher runs the bundled CLI
 - **WHEN** the bundle and a Node.js `24.24.0` Linux archive are extracted into one root, with Node.js at `node/`, and `bin/openspec --version` runs
-- **THEN** it prints `2.3.0` without network access
+- **THEN** it prints `2.4.1` without network access
 
 #### Scenario: Unsafe package content
 - **WHEN** a package tarball contains an absolute path, a `..` component, a link, a device node or the same path twice
@@ -79,7 +79,7 @@ The kit SHALL provide a maintainer procedure, which needs network access, that:
 - prints the new bundle SHA-256 for the recipes.
 
 #### Scenario: Assembled tree matches npm
-- **WHEN** the maintainer runs the procedure for OpenSpec `2.3.0`
+- **WHEN** the maintainer runs the procedure for OpenSpec `2.4.1`
 - **THEN** it reports no difference between the two trees and prints the bundle SHA-256 committed in the recipes
 
 #### Scenario: Assembled tree differs from npm

@@ -26,7 +26,7 @@ class RecipeContentTests(unittest.TestCase):
         for arch, (url, sha256) in NODE.items():
             with self.subTest(arch=arch):
                 recipe = load(RECIPES[arch])
-                self.assertEqual((recipe['schema'], recipe['name'], recipe['version']), (3, 'openspec', '2.3.0'))
+                self.assertEqual((recipe['schema'], recipe['name'], recipe['version']), (3, 'openspec', '2.4.1'))
                 node, bundled = recipe['sources']
                 self.assertEqual(node, {'url': url, 'sha256': sha256, 'strip_components': 1, 'target': 'node'})
                 self.assertEqual(set(bundled), {'archive', 'sha256'})
@@ -34,7 +34,7 @@ class RecipeContentTests(unittest.TestCase):
                 self.assertRegex(bundled['sha256'], r'^[0-9a-f]{64}$')
                 bundle_sha256.add(bundled['sha256'])
         self.assertEqual(len(bundle_sha256), 1)
-        self.assertEqual(bundle.committed_bundle(), ('2.3.0', bundle_sha256.pop()))
+        self.assertEqual(bundle.committed_bundle(), ('2.4.1', bundle_sha256.pop()))
 
     def test_session_settings(self):
         for arch, path in RECIPES.items():
@@ -79,7 +79,7 @@ class ReferenceCheckTests(unittest.TestCase):
             with self.subTest(arch=arch):
                 result = run_check(self, checkout, path.read_bytes())
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn('openspec 2.3.0 passes the check', result.stdout)
+                self.assertIn('openspec 2.4.1 passes the check', result.stdout)
                 self.assertIn('/.config/openspec <- ', result.stdout)
                 self.assertIn('/.local/share/openspec <- ', result.stdout)
 
