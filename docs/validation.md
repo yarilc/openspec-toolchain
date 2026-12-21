@@ -118,4 +118,71 @@ Per the operator's decision, Windows host verification is not part of this chang
 - **Windows PowerShell 5.1 and PowerShell 7 on Windows**: `tests/build_ps1_tests.ps1`, including the read-only attribute assertions and the failed-replacement regression. Both cases are `-WindowsOnly` and were skipped in this Linux session; File.Replace and DrvFS attribute projection cannot be reproduced here.
 - **Windows 11 end to end**: a build and rebuild in one recipe directory with bundle reuse, `hull-opal --hull-toolchain check` and `add` on the generated recipe as-is, and `bash tests/smoke-openspec.sh` in a new session.
 
+## Kit pin refresh (2026-12-21)
+
+Maintenance update on branch `refresh-kit-pins` (edit commit `015f98e`),
+applying the admitted OpenSpec CLI update from the family-wide
+"Kit update check (2026-12-21)" in `hull-core` `docs/validation.md`. Removed
+the superseded OpenSpec plan `openspec/changes/upgrade-openspec-bundle` per
+`define-two-cycle-process`.
+
+### Environment
+
+- Hull session on Linux `aarch64` (Debian 12 runtime image), Python 3.11.2,
+  Node.js 24.24.0 / npm, OpenSpec 2.3.0, with network access enabled for
+  `tools/update-lock.sh 2.4.1` and bundle assembly.
+- PowerShell checks ran offline in `localhost/powershell:1.0.0` (PowerShell
+  7.6.11 LTS, PSScriptAnalyzer 1.25.0).
+- ShellCheck 0.12.0 ran offline via `hull-core/tools/shellcheck.sh`
+  (`docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514`,
+  `linux/amd64` under emulation).
+- `hull-core` reference: sibling checkout (`HULL_REFERENCE_DIR`) with
+  `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+
+### Admission
+
+Check time: `2026-12-21T16:19Z` (36-hour threshold: `2026-12-20T04:19Z`).
+
+| Input | Previous pin | Releases after the pin (publication time, source) | Excluded (condition, source read) | Decision | Pending (candidate at) |
+| --- | --- | --- | --- | --- | --- |
+| `@fission-ai/openspec` bundle (`bundle/package-lock.json`) | `2.3.0` (bundle SHA-256 `42f0fcf7ade9`) | `2.4.0` (12-11T22:54Z), `2.4.1` (12-12T21:06Z); npm `time`, later than GitHub | none; GitHub release notes read (`2.4.0` presets and dedicated store checkouts; `2.4.1` protects edited global skills in non-interactive runs and persists `skillsScope: project`). Transitive changes in the 66-package lockfile: `skills` `1.9.0` -> `1.9.1` (11-27T05:08Z) and `brace-expansion` `5.1.4` -> `5.1.6` (12-17T09:29Z). OSV reports only the known `tar@7.5.24` 22 advisories outside the family's use (`skills` 1.9.1 still allows `tar ^7.5.22`) | admit `2.4.1` (bundle SHA-256 `54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb`) | none |
+| Bundled Node.js 24 (`recipes/openspec.{x86_64,aarch64}.json`) | `v24.24.0` | none (`nodejs.org/dist/index.json`) | none | keep | none |
+
+### Main spec lines updated in place
+
+- `openspec/specs/openspec-bundle/spec.md`: lines 10, 14, 52, 82 (`2.3.0` -> `2.4.1`).
+- `openspec/specs/openspec-toolchain/spec.md`: lines 10, 53, 111 (`2.3.0` -> `2.4.1`).
+
+### Verification
+
+Unit tests ran in a `Gemini Hydrogen` subagent from a prepared script with its
+own scratch directory and log; the report was verified directly against the
+log.
+
+| Check | Result |
+| --- | --- |
+| `bash tools/update-lock.sh 2.4.1` | Pass: "The bundle tree matches the npm tree. OpenSpec 2.4.1: no difference from npm ci."; 66 packages, bundle SHA-256 `54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb` |
+| `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=<workspace>/hull-core python3 -B -m unittest discover -v -s tests -p 'test_*.py'` | Pass: 79 tests, OK (0 skipped) |
+| Real `./build.sh` bundle assembly + offline `bash tests/smoke-openspec.sh` against assembled `aarch64` toolchain root | Pass: SHA-256 `54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb`; `OpenSpec smoke test passed (openspec 2.4.1).` |
+| `hull-core/tools/shellcheck.sh` + ShellCheck 0.12.0 on `bundle/openspec` (warning level) | Pass: 0 findings |
+| PSScriptAnalyzer 1.25.0 (warning/error) on `build.ps1` and `tests/build_ps1_tests.ps1` | Pass: 0 findings |
+| `tests/build_ps1_tests.ps1` (PowerShell 7.6.11 on Linux) | Pass: 12 passed, 0 failed, 2 skipped (Windows-only read-only and UNC cases) |
+| `openspec validate --all --strict` | Pass: 2 passed, 0 failed |
+| Reproducible packaging dry-run (`package_kit.py` twice + `sha256sum -c` + `cmp SHA256SUMS`), `--check-version`, `--check-tag` | Pass |
+| `legacy-names.py`, CRLF check, `git diff --cached --check`, `privacy.py identity`, `privacy.py staged` | Pass |
+
+### Unavailable in this session
+
+- **Windows PowerShell 5.1, `x86_64` end-to-end toolchain root, and host `--hull-toolchain add`:**
+  session is `aarch64` without a Windows host or host wrapper CLI.
+
+### Follow-up
+
+- Merged locally into `main`, awaiting push by the user and confirmation of
+  hosted CI `verify` on the pushed commit.
+- Watch remains open in `hull-core` shared memory for an upstream OpenSpec
+  release moving to `skills >= 1.11.0` (`tar >= 8.1.5`).
+- Candidate `v1.1.0` packaging and operator smokes on `x86_64` and `aarch64`
+  when the user starts the next kit release.
+
 Pre-fix reproduction (operator, Windows 11, profile anonymized): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/operator/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
