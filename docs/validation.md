@@ -186,3 +186,39 @@ log.
   when the user starts the next kit release.
 
 Pre-fix reproduction (operator, Windows 11, profile anonymized): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/operator/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
+
+## Release v1.1.0 candidate (2026-12-21)
+
+Release candidate preparation on branch `prepare-v1.1.0` (edit commit
+`3fb90ea`). The previous pin refresh on `main` (`d4a16a516c60`) passed hosted
+GitHub Actions `ci.yml` (`verify`, run `50848639439`, attempt 1).
+
+### Changes
+
+- Bumped `VERSION` from `1.0.1` to `1.1.0`, promoted `## [Unreleased]` in
+  `CHANGELOG.md` to `## [1.1.0] - 2026-12-21` with pinned components, and
+  updated `README.md` and `tests/build_ps1_tests.ps1` to `1.1.0`.
+- Left `release-smoke.json` unchanged pending operator smoke runs on `x86_64`
+  and `aarch64` against the merged candidate commit.
+
+### Verification
+
+Unit tests and metadata/packaging checks ran in a `Gemini Hydrogen` subagent
+from a prepared script with its own scratch directory and log; every result
+was verified directly against the log.
+
+| Check | Result |
+| --- | --- |
+| `package_kit.py --check-version`, `--check-tag v1.1.0`, `--extract-notes 1.1.0`, `--report-smoke` | Pass (`openspec-toolchain 1.1.0`, `v1.1.0`; `--report-smoke` notes `release-smoke.json` does not yet record `1.1.0`) |
+| Reproducible packaging dry-run (`v1.1.0` x2 + `sha256sum -c` + `cmp SHA256SUMS`, 12 files) | Pass |
+| Host unit tests (with `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`: `test_build_sh` 16, `test_bundle` 37, `test_readme` 8, `test_recipes` 9, `test_reference_copy` 2, `test_release` 1, `test_release_payload` 1, `test_smoke` 5) | Pass: 79 tests, OK (0 skipped) |
+| PSScriptAnalyzer 1.25.0 (0 findings) and `tests/build_ps1_tests.ps1` (PowerShell 7.6.11 on Linux) | Pass: 12 passed, 0 failed, 2 skipped (Windows-only) |
+| `openspec validate --all --strict`, `legacy-names.py`, CRLF check, `git diff --check`, `privacy.py` | Pass |
+
+### Follow-up
+
+- Merged locally into `main`, awaiting push and hosted CI `verify` on the
+  candidate commit.
+- Operator smoke runs on `x86_64` and `aarch64` (`tests/smoke-openspec.sh`
+  for OpenSpec `2.4.1` under Hull `v1.2.0`), then record only
+  `release-smoke.json`, push, verify CI, and tag `v1.1.0`.

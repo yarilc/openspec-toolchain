@@ -278,7 +278,7 @@ Invoke-TestCase 'Recipe directory inside the kit is refused' {
 Invoke-TestCase 'A kit placed directly in the home directory without tests is refused' {
     param($work)
     $fakeHome = Join-Path $work 'home'
-    $kitCopy = Join-Path $fakeHome 'openspec-toolchain-v1.0.1'
+    $kitCopy = Join-Path $fakeHome 'openspec-toolchain-v1.1.0'
     [void][IO.Directory]::CreateDirectory($kitCopy)
     Copy-Item -LiteralPath $buildScript -Destination (Join-Path $kitCopy 'build.ps1')
     foreach ($name in @('recipes', 'tools', 'bundle')) {
