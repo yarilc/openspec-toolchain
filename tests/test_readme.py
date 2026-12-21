@@ -72,7 +72,7 @@ class ReadmeTests(unittest.TestCase):
         self.assertIn(f"cd /home/me/kits/{KIT}-v{VERSION} && hull-core --hull-toolchain add", README)
         self.assertIn("Set-Location -LiteralPath '", BUILD_PS1)
         self.assertIn(f"Set-Location -LiteralPath 'C:\\Kits\\{KIT}-v{VERSION}'", README)
-        self.assertIn("hull-core --hull-toolchain add 'C:\\Users\\me\\AppData\\Local\\openspec-toolchain\\openspec-2.3.0.json'",
+        self.assertIn("hull-core --hull-toolchain add 'C:\\Users\\me\\AppData\\Local\\openspec-toolchain\\openspec-2.4.1.json'",
                       README)
 
     def test_maintainer_gate_and_test_variables_are_documented(self):

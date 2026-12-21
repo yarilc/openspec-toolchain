@@ -13,7 +13,7 @@ SMOKE = ROOT / 'tests' / 'smoke-openspec.sh'
 SYSTEM_PATH = f'{Path(sys.executable).parent}:/usr/bin:/bin'
 FAKE_OPENSPEC = '''#!/bin/sh
 case "$1" in
-    --version) echo 2.3.0 ;;
+    --version) echo 2.4.1 ;;
     validate)
         [ "$2" = --all ] && [ -f openspec/specs/greeting/spec.md ] && [ -f openspec/config.yaml ] || exit 3
         pwd > "$SMOKE_LOG"
@@ -66,7 +66,7 @@ class SmokeTests(unittest.TestCase):
     def test_passing_session(self):
         result = self.run_smoke()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('OpenSpec smoke test passed (openspec 2.3.0)', result.stdout)
+        self.assertIn('OpenSpec smoke test passed (openspec 2.4.1)', result.stdout)
         self.assertTrue(self.log.read_text().startswith(str(self.tmp / 'openspec-smoke.')))
         self.assert_clean()
 

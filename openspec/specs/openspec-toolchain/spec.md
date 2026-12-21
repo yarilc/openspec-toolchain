@@ -7,7 +7,7 @@ Provides dual-architecture schema 3 toolchain recipes that bring the OpenSpec CL
 ## Requirements
 
 ### Requirement: Dual-architecture schema 3 recipes
-The kit SHALL commit two schema 3 recipes: `recipes/openspec.x86_64.json` and `recipes/openspec.aarch64.json`. Both SHALL be named `openspec`, with version `2.3.0`, and SHALL have exactly two sources, in this order:
+The kit SHALL commit two schema 3 recipes: `recipes/openspec.x86_64.json` and `recipes/openspec.aarch64.json`. Both SHALL be named `openspec`, with version `2.4.1`, and SHALL have exactly two sources, in this order:
 1. the nodejs.org Node.js `24.24.0` Linux `.tar.xz` archive for the recipe's architecture, pinned by SHA-256, with `strip_components: 1` and target `node`;
 2. the local bundle archive, pinned by the committed bundle SHA-256.
 
@@ -50,7 +50,7 @@ The kit tests SHALL run `--hull-toolchain check` from a hull-core checkout on bo
 
 #### Scenario: Default build on Linux x86_64
 - **WHEN** a non-root operator runs `./build.sh` on `x86_64`
-- **THEN** the directory holds the bundle as `openspec-2.3.0-bundle-<first 12 hex digits of its SHA-256>.tar` and `openspec-2.3.0.json`
+- **THEN** the directory holds the bundle as `openspec-2.4.1-bundle-<first 12 hex digits of its SHA-256>.tar` and `openspec-2.4.1.json`
 - **AND** the recipe equals `recipes/openspec.x86_64.json` except for the bundle source's `archive`, which is the bundle's absolute path
 
 #### Scenario: Build on Windows
@@ -108,7 +108,7 @@ The commands SHALL be shell-quoted for Bash or PowerShell.
 
 ### Requirement: Session smoke test
 The kit SHALL provide `tests/smoke-openspec.sh` to run inside a session with the toolchain registered. It SHALL:
-- check that `openspec` resolves inside `/toolchains/openspec/bin` and prints `2.3.0`;
+- check that `openspec` resolves inside `/toolchains/openspec/bin` and prints `2.4.1`;
 - check that `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_TELEMETRY=0`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_NO_COMPLETIONS=1` are set;
 - check that both state paths are writable directories;
 - run `openspec validate --all` offline on a temporary sample project;

@@ -38,7 +38,7 @@ if ($a -contains '-c') { exit [int]$env:STUB_PROBE_EXIT }
 Add-Content -LiteralPath $env:STUB_LOG -Value ($a -join '|') -Encoding UTF8
 if ($env:STUB_FAIL) { [Console]::Error.WriteLine('bundle.py: stub failure'); exit 1 }
 $dest = $a[[array]::IndexOf($a, '--dest-dir') + 1]
-$path = Join-Path $dest 'openspec-2.3.0-bundle-0123456789ab.tar'
+$path = Join-Path $dest 'openspec-2.4.1-bundle-0123456789ab.tar'
 [IO.File]::WriteAllText($path, 'stub')
 [Console]::Out.WriteLine('Downloading fixture 1.0.0 (stdout noise before the result)')
 [Console]::Out.WriteLine((@{ bundle = $path; sha256 = ('0123456789ab' + ('0' * 52)); reused = $false } | ConvertTo-Json -Compress))
@@ -152,8 +152,8 @@ Invoke-TestCase 'Default x86_64 build installs the bundle and writes the recipe 
     $r = Invoke-BuildScript '-Arch x86_64' $work
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    $bundlePath = Join-Path $outDir 'openspec-2.3.0-bundle-0123456789ab.tar'
-    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $bundlePath = Join-Path $outDir 'openspec-2.4.1-bundle-0123456789ab.tar'
+    $recipePath = Join-Path $outDir 'openspec-2.4.1.json'
     $bytes = [IO.File]::ReadAllBytes($recipePath)
     Confirm-Condition (-not ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB)) 'recipe has a BOM'
     Confirm-Condition (-not ($bytes -contains 13)) 'recipe has CR characters'
@@ -180,9 +180,9 @@ Invoke-TestCase 'aarch64 picks the arm64 recipe and python is used without the p
     $r = Invoke-BuildScript '-Arch arm64 -NoRegisterHint' $work @{} @('python')
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $recipePath = Join-Path $outDir 'openspec-2.4.1.json'
     $text = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
-    Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'aarch64' (Join-Path $outDir 'openspec-2.3.0-bundle-0123456789ab.tar'))) 'aarch64 recipe differs'
+    Confirm-Condition ($text -ceq (Get-ExpectedRecipe 'aarch64' (Join-Path $outDir 'openspec-2.4.1-bundle-0123456789ab.tar'))) 'aarch64 recipe differs'
     Confirm-WindowsReadOnly $recipePath
     Confirm-Condition (@(Get-StubCall $work)[0].StartsWith('-I|')) 'python was called with a launcher argument'
     Confirm-Condition (-not $r.Stdout.Contains('--hull-toolchain add')) '-NoRegisterHint printed a command'
@@ -197,7 +197,7 @@ Invoke-TestCase 'RecipeDir and CaBundle are passed as full paths; quotes are esc
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
     $calls = @(Get-StubCall $work)
     Confirm-Condition ($calls[0].EndsWith('|--dest-dir|' + $recipeDir + '|--ca-bundle|' + $ca)) ('assembler call: ' + $calls[0])
-    $recipePath = Join-Path $recipeDir 'openspec-2.3.0.json'
+    $recipePath = Join-Path $recipeDir 'openspec-2.4.1.json'
     Confirm-Condition ($r.Stdout.Contains("add '" + $recipePath.Replace("'", "''") + "'")) ('quoted add command missing: ' + $r.Stdout)
 }
 
@@ -206,8 +206,8 @@ Invoke-TestCase 'A rebuild replaces the recipe' {
     $r = Invoke-BuildScript '-Arch x86_64' $work
     Confirm-Condition ($r.Code -eq 0) ('first build: ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
-    $bundlePath = Join-Path $outDir 'openspec-2.3.0-bundle-0123456789ab.tar'
+    $recipePath = Join-Path $outDir 'openspec-2.4.1.json'
+    $bundlePath = Join-Path $outDir 'openspec-2.4.1-bundle-0123456789ab.tar'
     Confirm-WindowsReadOnly $recipePath
     $r = Invoke-BuildScript '-Arch aarch64' $work
     Confirm-Condition ($r.Code -eq 0) ('second build: ' + $r.Stderr)
@@ -217,7 +217,7 @@ Invoke-TestCase 'A rebuild replaces the recipe' {
     # Ordinal order: Windows PowerShell 5.1 sorts the hyphen differently by culture.
     [string[]]$names = @(Get-ChildItem -LiteralPath $outDir -Force | ForEach-Object { $_.Name })
     [Array]::Sort($names, [StringComparer]::Ordinal)
-    Confirm-Condition (($names -join ',') -ceq 'openspec-2.3.0-bundle-0123456789ab.tar,openspec-2.3.0.json') ('files: ' + ($names -join ','))
+    Confirm-Condition (($names -join ',') -ceq 'openspec-2.4.1-bundle-0123456789ab.tar,openspec-2.4.1.json') ('files: ' + ($names -join ','))
 }
 
 Invoke-TestCase 'A failed Windows replacement keeps the original read-only recipe' -WindowsOnly {
@@ -225,7 +225,7 @@ Invoke-TestCase 'A failed Windows replacement keeps the original read-only recip
     $r = Invoke-BuildScript '-Arch x86_64' $work
     Confirm-Condition ($r.Code -eq 0) ('first build: ' + $r.Stderr)
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    $recipePath = Join-Path $outDir 'openspec-2.3.0.json'
+    $recipePath = Join-Path $outDir 'openspec-2.4.1.json'
     $original = $utf8.GetString([IO.File]::ReadAllBytes($recipePath))
     Confirm-WindowsReadOnly $recipePath
     # A reader handle without FileShare.Delete prevents File.Replace of the
@@ -252,7 +252,7 @@ Invoke-TestCase 'Assembler failure prints no command and writes no recipe' {
     Confirm-Condition ($r.Stderr.Contains('stub failure')) ('assembler message missing: ' + $r.Stderr)
     Confirm-Condition (-not $r.Stdout.Contains('--hull-toolchain add')) 'a failed build printed a command'
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
-    Confirm-Condition (-not (Test-Path -LiteralPath (Join-Path $outDir 'openspec-2.3.0.json'))) 'a recipe was written'
+    Confirm-Condition (-not (Test-Path -LiteralPath (Join-Path $outDir 'openspec-2.4.1.json'))) 'a recipe was written'
 }
 
 Invoke-TestCase 'Missing Python is refused before writing' {

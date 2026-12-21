@@ -1,6 +1,6 @@
 # openspec-toolchain
 
-A toolchain kit that brings the [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`@fission-ai/openspec` `2.3.0`) into the shared sandbox toolchain library of the hull wrappers (`hull-core` and its sibling wrappers). The runtime image no longer ships OpenSpec; this kit replaces it.
+A toolchain kit that brings the [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`@fission-ai/openspec` `2.4.1`) into the shared sandbox toolchain library of the hull wrappers (`hull-core` and its sibling wrappers). The runtime image no longer ships OpenSpec; this kit replaces it.
 
 The toolchain combines:
 - the official `nodejs.org` Node.js `24.24.0` Linux archive for the session architecture, placed at `node/` and kept off `PATH`, so OpenSpec does not depend on the runtime image's Node.js;
@@ -9,7 +9,7 @@ The toolchain combines:
 The bundle is built on your host from the committed npm lockfile `bundle/package-lock.json` by `tools/bundle.py`, with Python 3 only: no npm, Node.js or container engine runs, and no package script runs. Each package tarball is downloaded from `https://registry.npmjs.org/` over HTTPS and checked against its sha512 integrity value. The archive is byte-identical on every host, and the build refuses it unless its SHA-256 matches the value committed in the recipes:
 
 ```
-42f0fcf7ade9a4b03a0549b76d2290703d8c8969653e57660296e3fb8ca6feac
+54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb
 ```
 
 ## Architecture status
@@ -46,7 +46,7 @@ The wrapper mounts each state path at its native place in the session home (`~/.
 
 ## Operators
 
-Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) shares one host toolchain library. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.3.0.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
+Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) shares one host toolchain library. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.4.1.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
 
 Prerequisites on every platform:
 - **a Hull wrapper at `v1.1.0` or later**, which supports schema 3 recipes. Older wrappers refuse the recipe and name the schema;
@@ -99,10 +99,10 @@ Options of `build.sh`:
 - `--ca-bundle FILE`: verify the downloads with this CA bundle instead of the system trust store;
 - `--no-register-hint`: omit the installed paths and the registration command.
 
-The script refuses to run as root. With the kit in `~/kits/openspec-toolchain-v1.0.1`, it installs `openspec-2.3.0-bundle-42f0fcf7ade9.tar` and `openspec-2.3.0.json` in `~/.config/openspec-toolchain` and prints:
+The script refuses to run as root. With the kit in `~/kits/openspec-toolchain-v1.0.1`, it installs `openspec-2.4.1-bundle-54c122cee8cf.tar` and `openspec-2.4.1.json` in `~/.config/openspec-toolchain` and prints:
 
 ```bash
-cd /home/me/kits/openspec-toolchain-v1.0.1 && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.3.0.json
+cd /home/me/kits/openspec-toolchain-v1.0.1 && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.4.1.json
 ```
 
 Any wrapper works in place of `hull-core`.
@@ -168,7 +168,7 @@ Parameters of `build.ps1`: `-Arch`, `-RecipeDir` (default `%LOCALAPPDATA%\opensp
 
 ```powershell
 Set-Location -LiteralPath 'C:\Kits\openspec-toolchain-v1.0.1'
-hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\openspec-toolchain\openspec-2.3.0.json'
+hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\openspec-toolchain\openspec-2.4.1.json'
 ```
 
 If you recreate the Podman Machine, run `hull-core --hull-toolchain restore`: it reads the bundle again from the same path. The toolchain state is on the Windows host and survives.
@@ -181,7 +181,7 @@ hull-core --hull-toolchain verify openspec
 hull-core --hull-toolchain remove openspec     # keeps the toolchain state
 ```
 
-Inside a new session, `openspec --version` prints `2.3.0` offline. To check that the state persists, change a setting with `openspec config set <key> <value>` in one session and look for it with `openspec config list` in the next.
+Inside a new session, `openspec --version` prints `2.4.1` offline. To check that the state persists, change a setting with `openspec config set <key> <value>` in one session and look for it with `openspec config list` in the next.
 
 ## Old bundles
 
@@ -216,7 +216,7 @@ In a new session started after `add`, in an offline session if you can:
 bash tests/smoke-openspec.sh
 ```
 
-It checks that `openspec` is `/toolchains/openspec/bin/openspec` and prints `2.3.0`, that `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_TELEMETRY=0`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_NO_COMPLETIONS=1` are set, that both state paths are writable directories, and that `openspec validate --all` passes on a temporary sample project. It removes its temporary files.
+It checks that `openspec` is `/toolchains/openspec/bin/openspec` and prints `2.4.1`, that `OPENSPEC_NO_UPDATE_CHECK=1`, `OPENSPEC_TELEMETRY=0`, `OPENSPEC_SKILLS_SCOPE=project` and `OPENSPEC_NO_COMPLETIONS=1` are set, that both state paths are writable directories, and that `openspec validate --all` passes on a temporary sample project. It removes its temporary files.
 
 ### Host unit tests
 

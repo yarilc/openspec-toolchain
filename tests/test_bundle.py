@@ -29,7 +29,7 @@ class CommittedLockfileTests(unittest.TestCase):
     def test_lockfile_pins_openspec_with_registry_tarballs(self):
         lock = json.loads(LOCK.read_text(encoding='utf-8'))
         self.assertEqual(lock['lockfileVersion'], 3)
-        self.assertEqual(lock['packages']['node_modules/@fission-ai/openspec']['version'], '2.3.0')
+        self.assertEqual(lock['packages']['node_modules/@fission-ai/openspec']['version'], '2.4.1')
         packages = {key: value for key, value in lock['packages'].items() if key}
         self.assertEqual(len(packages), 66)
         for key, value in packages.items():
@@ -41,7 +41,7 @@ class CommittedLockfileTests(unittest.TestCase):
 
     def test_package_json_pins_the_same_version(self):
         package = json.loads((ROOT / 'bundle' / 'package.json').read_text(encoding='utf-8'))
-        self.assertEqual(package['dependencies'], {'@fission-ai/openspec': '2.3.0'})
+        self.assertEqual(package['dependencies'], {'@fission-ai/openspec': '2.4.1'})
         self.assertTrue(package['private'])
 
 
@@ -374,14 +374,14 @@ class AssembleCommandTests(unittest.TestCase):
         work, kit = fixture_kit(self, self.registry, fixture_packages('2.4.0'))
         result = self.run_bundle(kit, 'install', '--dest-dir', str(work), '--ca-bundle', str(CA_PEM))
         self.assertEqual(result.returncode, 1)
-        self.assertIn('pins @fission-ai/openspec 2.4.0, the recipes 2.3.0', result.stderr)
+        self.assertIn('pins @fission-ai/openspec 2.4.0, the recipes 2.4.1', result.stderr)
 
     def test_expected_names_the_bundle_file(self):
         result = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'bundle.py'), 'expected'],
                                 capture_output=True, text=True, check=True)
         expected = json.loads(result.stdout)
-        self.assertEqual(expected['version'], '2.3.0')
-        self.assertEqual(expected['name'], f"openspec-2.3.0-bundle-{expected['sha256'][:12]}.tar")
+        self.assertEqual(expected['version'], '2.4.1')
+        self.assertEqual(expected['name'], f"openspec-2.4.1-bundle-{expected['sha256'][:12]}.tar")
 
 
 class CompareTests(unittest.TestCase):

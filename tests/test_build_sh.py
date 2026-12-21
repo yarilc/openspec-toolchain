@@ -49,11 +49,11 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(mode(self.recipe_dir), 0o700)
         self.assertEqual(sorted(path.name for path in self.recipe_dir.iterdir()),
-                         [self.bundle_name, 'openspec-2.3.0.json'])
+                         [self.bundle_name, 'openspec-2.4.1.json'])
         installed = self.recipe_dir / self.bundle_name
         self.assertEqual(bundle.file_sha256(installed), self.sha256)
         self.assertEqual(mode(installed), 0o644)
-        recipe_path = self.recipe_dir / 'openspec-2.3.0.json'
+        recipe_path = self.recipe_dir / 'openspec-2.4.1.json'
         self.assertEqual(mode(recipe_path), 0o644)
         committed = (self.kit / 'recipes' / f'openspec.{HOST_ARCH}.json').read_text()
         self.assertEqual(recipe_path.read_text(),
@@ -72,7 +72,7 @@ class BuildShTests(unittest.TestCase):
         for arch in ('x86_64', 'aarch64'):
             with self.subTest(arch=arch):
                 self.assertEqual(self.build('--arch', arch).returncode, 0)
-                recipe = (self.recipe_dir / 'openspec-2.3.0.json').read_bytes()
+                recipe = (self.recipe_dir / 'openspec-2.4.1.json').read_bytes()
                 self.assertIn(f'linux-{"x64" if arch == "x86_64" else "arm64"}'.encode(), recipe)
                 result = run_check(self, checkout, recipe)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -84,7 +84,7 @@ class BuildShTests(unittest.TestCase):
         self.kit.rename(kit)
         result = self.build(kit=kit)
         self.assertEqual(result.returncode, 0, result.stderr)
-        recipe_path = self.recipe_dir / 'openspec-2.3.0.json'
+        recipe_path = self.recipe_dir / 'openspec-2.4.1.json'
         self.assertIn(f'cd {shlex.quote(str(kit))} && hull-core --hull-toolchain add {shlex.quote(str(recipe_path))}',
                       result.stdout)
 
@@ -101,7 +101,7 @@ class BuildShTests(unittest.TestCase):
     def test_rebuild_reuses_the_bundle_without_downloads(self):
         self.assertEqual(self.build().returncode, 0)
         installed = self.recipe_dir / self.bundle_name
-        recipe_path = self.recipe_dir / 'openspec-2.3.0.json'
+        recipe_path = self.recipe_dir / 'openspec-2.4.1.json'
         before = os.stat(installed)
         recipe_inode = os.stat(recipe_path).st_ino
         self.registry.requests.clear()
@@ -113,7 +113,7 @@ class BuildShTests(unittest.TestCase):
         self.assertEqual((after.st_ino, after.st_mtime_ns), (before.st_ino, before.st_mtime_ns))
         self.assertNotEqual(os.stat(recipe_path).st_ino, recipe_inode)
         self.assertEqual(sorted(path.name for path in self.recipe_dir.iterdir()),
-                         [self.bundle_name, 'openspec-2.3.0.json'])
+                         [self.bundle_name, 'openspec-2.4.1.json'])
 
     def test_corrupt_bundle_is_reported_and_kept(self):
         self.recipe_dir.mkdir(parents=True, mode=0o700)
@@ -140,7 +140,7 @@ class BuildShTests(unittest.TestCase):
         result = self.build('--arch', other, '--no-register-hint')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn('--hull-toolchain add', result.stdout)
-        recipe = json.loads((self.recipe_dir / 'openspec-2.3.0.json').read_text())
+        recipe = json.loads((self.recipe_dir / 'openspec-2.4.1.json').read_text())
         self.assertIn('linux-x64' if other == 'x86_64' else 'linux-arm64', recipe['sources'][0]['url'])
 
     def test_explicit_recipe_dir(self):
@@ -148,7 +148,7 @@ class BuildShTests(unittest.TestCase):
         result = self.build('--recipe-dir', str(target))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(mode(target), 0o700)
-        self.assertTrue((target / 'openspec-2.3.0.json').is_file())
+        self.assertTrue((target / 'openspec-2.4.1.json').is_file())
         self.assertFalse(self.recipe_dir.exists())
 
     def test_recipe_dir_inside_the_kit_is_refused(self):
