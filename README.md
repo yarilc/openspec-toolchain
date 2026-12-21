@@ -62,11 +62,11 @@ Prerequisites on every platform:
 
 Install the kit from its [GitHub Releases](https://github.com/yarilc/openspec-toolchain/releases), not from a clone: `main` can hold changes that no release has smoke-tested yet. Each release publishes the kit in two formats, `openspec-toolchain-vX.Y.Z.tar.gz` and `openspec-toolchain-vX.Y.Z.zip`, with `SHA256SUMS` and a build provenance attestation for each archive. The archive holds everything the operator steps below use; tests, planning files and CI configuration stay in the repository.
 
-The steps below install version `1.0.1`, the version of this README. Before you run the archive's files, verify both:
+The steps below install version `1.1.0`, the version of this README. Before you run the archive's files, verify both:
 - **Checksum:** detects a damaged or incomplete download.
 - **Attestation:** `gh attestation verify` checks, with the [GitHub CLI](https://cli.github.com/), that the archive was built by this repository's release workflow. If you cannot install the GitHub CLI, the checksum alone still detects a damaged download, but it does not prove where the archive came from.
 
-Each archive extracts into its own versioned directory, such as `openspec-toolchain-v1.0.1/`. Extract it under a kit directory such as `~/kits/` or `C:\Kits\`, never directly in your home directory: `build.sh` and `build.ps1` stop there and ask you to move the kit into a subdirectory.
+Each archive extracts into its own versioned directory, such as `openspec-toolchain-v1.1.0/`. Extract it under a kit directory such as `~/kits/` or `C:\Kits\`, never directly in your home directory: `build.sh` and `build.ps1` stop there and ask you to move the kit into a subdirectory.
 
 ### Linux and WSL2
 
@@ -78,18 +78,18 @@ Download the release into `~/kits`, verify it and extract it:
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
-curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.tar.gz
-curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
-grep ' openspec-toolchain-v1.0.1.tar.gz$' SHA256SUMS | sha256sum -c -
-gh attestation verify openspec-toolchain-v1.0.1.tar.gz --repo yarilc/openspec-toolchain \
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/openspec-toolchain-v1.1.0.tar.gz
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/SHA256SUMS
+grep ' openspec-toolchain-v1.1.0.tar.gz$' SHA256SUMS | sha256sum -c -
+gh attestation verify openspec-toolchain-v1.1.0.tar.gz --repo yarilc/openspec-toolchain \
   --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
-tar -xzf openspec-toolchain-v1.0.1.tar.gz
+tar -xzf openspec-toolchain-v1.1.0.tar.gz
 ```
 
 Then build from the extracted directory:
 
 ```bash
-cd ~/kits/openspec-toolchain-v1.0.1
+cd ~/kits/openspec-toolchain-v1.1.0
 ./build.sh
 ```
 
@@ -99,10 +99,10 @@ Options of `build.sh`:
 - `--ca-bundle FILE`: verify the downloads with this CA bundle instead of the system trust store;
 - `--no-register-hint`: omit the installed paths and the registration command.
 
-The script refuses to run as root. With the kit in `~/kits/openspec-toolchain-v1.0.1`, it installs `openspec-2.4.1-bundle-54c122cee8cf.tar` and `openspec-2.4.1.json` in `~/.config/openspec-toolchain` and prints:
+The script refuses to run as root. With the kit in `~/kits/openspec-toolchain-v1.1.0`, it installs `openspec-2.4.1-bundle-54c122cee8cf.tar` and `openspec-2.4.1.json` in `~/.config/openspec-toolchain` and prints:
 
 ```bash
-cd /home/me/kits/openspec-toolchain-v1.0.1 && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.4.1.json
+cd /home/me/kits/openspec-toolchain-v1.1.0 && hull-core --hull-toolchain add /home/me/.config/openspec-toolchain/openspec-2.4.1.json
 ```
 
 Any wrapper works in place of `hull-core`.
@@ -115,18 +115,18 @@ From a native macOS terminal, with a running Podman Machine and a configured mac
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
-curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.tar.gz
-curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
-grep ' openspec-toolchain-v1.0.1.tar.gz$' SHA256SUMS | shasum -a 256 -c -
-gh attestation verify openspec-toolchain-v1.0.1.tar.gz --repo yarilc/openspec-toolchain \
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/openspec-toolchain-v1.1.0.tar.gz
+curl -fLO https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/SHA256SUMS
+grep ' openspec-toolchain-v1.1.0.tar.gz$' SHA256SUMS | shasum -a 256 -c -
+gh attestation verify openspec-toolchain-v1.1.0.tar.gz --repo yarilc/openspec-toolchain \
   --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
-tar -xzf openspec-toolchain-v1.0.1.tar.gz
+tar -xzf openspec-toolchain-v1.1.0.tar.gz
 ```
 
 Then build from the extracted directory:
 
 ```bash
-cd ~/kits/openspec-toolchain-v1.0.1
+cd ~/kits/openspec-toolchain-v1.1.0
 ./build.sh
 ```
 
@@ -143,31 +143,31 @@ From PowerShell, download the release into `C:\Kits`, compare the archive with i
 ```powershell
 New-Item -ItemType Directory -Force -Path C:\Kits | Out-Null
 Set-Location -LiteralPath C:\Kits
-Invoke-WebRequest -UseBasicParsing -OutFile openspec-toolchain-v1.0.1.zip -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/openspec-toolchain-v1.0.1.zip
-Invoke-WebRequest -UseBasicParsing -OutFile SHA256SUMS -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.0.1/SHA256SUMS
-$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath openspec-toolchain-v1.0.1.zip).Hash.ToLowerInvariant()
-if (-not (Get-Content -LiteralPath SHA256SUMS | Where-Object { $_ -eq "$hash  openspec-toolchain-v1.0.1.zip" })) { throw 'openspec-toolchain-v1.0.1.zip does not match SHA256SUMS' }
-gh attestation verify openspec-toolchain-v1.0.1.zip --repo yarilc/openspec-toolchain --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
-Expand-Archive -LiteralPath openspec-toolchain-v1.0.1.zip -DestinationPath C:\Kits
+Invoke-WebRequest -UseBasicParsing -OutFile openspec-toolchain-v1.1.0.zip -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/openspec-toolchain-v1.1.0.zip
+Invoke-WebRequest -UseBasicParsing -OutFile SHA256SUMS -Uri https://github.com/yarilc/openspec-toolchain/releases/download/v1.1.0/SHA256SUMS
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath openspec-toolchain-v1.1.0.zip).Hash.ToLowerInvariant()
+if (-not (Get-Content -LiteralPath SHA256SUMS | Where-Object { $_ -eq "$hash  openspec-toolchain-v1.1.0.zip" })) { throw 'openspec-toolchain-v1.1.0.zip does not match SHA256SUMS' }
+gh attestation verify openspec-toolchain-v1.1.0.zip --repo yarilc/openspec-toolchain --signer-workflow yarilc/openspec-toolchain/.github/workflows/release.yml
+Expand-Archive -LiteralPath openspec-toolchain-v1.1.0.zip -DestinationPath C:\Kits
 ```
 
 If you downloaded the archive with a browser instead, Windows marks the extracted scripts as downloaded from the internet and `RemoteSigned` refuses to run them. After verifying the archive, unblock them once:
 
 ```powershell
-Get-ChildItem -LiteralPath C:\Kits\openspec-toolchain-v1.0.1 -Recurse | Unblock-File
+Get-ChildItem -LiteralPath C:\Kits\openspec-toolchain-v1.1.0 -Recurse | Unblock-File
 ```
 
 Then build from the extracted directory:
 
 ```powershell
-Set-Location -LiteralPath C:\Kits\openspec-toolchain-v1.0.1
+Set-Location -LiteralPath C:\Kits\openspec-toolchain-v1.1.0
 .\build.ps1
 ```
 
 Parameters of `build.ps1`: `-Arch`, `-RecipeDir` (default `%LOCALAPPDATA%\openspec-toolchain`), `-CaBundle` and `-NoRegisterHint`, with the same meaning as for `build.sh`. The recipe is written in UTF-8 without BOM, with LF line endings, and names the bundle by its Windows drive path, which the Windows entry translates. The build sets the Windows read-only attribute on the published JSON before it reports success, so Hull accepts the recipe as generated under default DrvFS permissions. Run the printed `--hull-toolchain add` command directly, without a manual attribute or permission change, after a first build or a rebuild. A rebuild replaces an existing read-only recipe atomically and leaves the new recipe read-only; if replacement fails, the original recipe and its attribute are restored and no command is printed. `-NoRegisterHint` also publishes a read-only recipe. The script prints PowerShell commands:
 
 ```powershell
-Set-Location -LiteralPath 'C:\Kits\openspec-toolchain-v1.0.1'
+Set-Location -LiteralPath 'C:\Kits\openspec-toolchain-v1.1.0'
 hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\openspec-toolchain\openspec-2.4.1.json'
 ```
 

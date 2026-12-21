@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
 ### Changed
 
 - Updated the bundled `@fission-ai/openspec` CLI from `2.3.0` (bundle SHA-256 `42f0fcf7ade9...`) to `2.4.1` (bundle SHA-256 `54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb`; transitive updates `skills` `1.9.0` to `1.9.1` and `brace-expansion` `5.1.4` to `5.1.6`).
@@ -17,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The `build.ps1` test "A rebuild replaces the recipe" compares the recipe directory's file names in ordinal order, so it also passes on Windows PowerShell 5.1, whose culture-sensitive sort placed the hyphen differently.
+
+### Pinned components
+
+- OpenSpec `2.4.1` (`@fission-ai/openspec`, offline bundle SHA-256 `54c122cee8cf9346644608961824e10d09f94e576a0ebced8e2ad40127beebcb`)
+- Node.js `24.24.0` runtime under `node/` (SHA-256 pinned for `x86_64` and `aarch64`)
 
 ## [1.0.1] - 2026-12-13
 
