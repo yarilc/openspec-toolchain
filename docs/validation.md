@@ -118,6 +118,16 @@ Per the operator's decision, Windows host verification is not part of this chang
 - **Windows PowerShell 5.1 and PowerShell 7 on Windows**: `tests/build_ps1_tests.ps1`, including the read-only attribute assertions and the failed-replacement regression. Both cases are `-WindowsOnly` and were skipped in this Linux session; File.Replace and DrvFS attribute projection cannot be reproduced here.
 - **Windows 11 end to end**: a build and rebuild in one recipe directory with bundle reuse, `hull-opal --hull-toolchain check` and `add` on the generated recipe as-is, and `bash tests/smoke-openspec.sh` in a new session.
 
+### Follow-up results (recorded 2026-12-22)
+
+The deferred Windows checks ran later, during family-wide work. `hull-core` `docs/validation.md` holds their results:
+
+- **`tests/build_ps1_tests.ps1` on Windows**: all 13 cases passed on PowerShell 7.7 at the published `main` `de1a81e`, including the read-only replacement and UNC cases. On Windows PowerShell 5.1 (`5.1.26100.9818`), all 14 cases passed at `5c2f277`, which fixed the ordering of the rebuild test's file list. Record: "Kit installation from releases (`install-kits-from-releases`, 2026-12-13)".
+- **Registration on Windows**: in the operator's Windows `x86_64` run of 2026-12-11, this kit's recipe registered, while three other kits' recipes were refused. Record: "Read-only Windows recipes in the toolchain kits (`fix-kit-windows-recipe-permissions`, 2026-12-11)".
+- **Smoke test**: `tests/smoke-openspec.sh` passed for `v1.1.0` on Windows 11 `x86_64` with WSL (`release-smoke.json`). Record: "Kit release v1.1.0 smoke record (2026-12-21)".
+
+Not run on Windows: a rebuild that reuses the bundle in the same recipe directory. The `build.ps1` tests use a `tools/bundle.py` stub that never reuses. The reuse itself is in `tools/bundle.py`, the same code on every host, and `test_rebuild_reuses_the_bundle_without_downloads` in `tests/test_build_sh.py` covers it on Linux. This closes the follow-up.
+
 ## Kit pin refresh (2026-12-21)
 
 Maintenance update on branch `refresh-kit-pins` (edit commit `015f98e`),
