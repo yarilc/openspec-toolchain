@@ -11,6 +11,8 @@ $ErrorActionPreference = 'Stop'
 
 $kit = Split-Path -Parent $PSScriptRoot
 $buildScript = Join-Path $kit 'build.ps1'
+# The Hull wrappers that the registration hint names, as in build.sh and README.md.
+$expectedWrappers = 'hull-core, hull-amber, hull-cobalt, hull-jade, hull-opal, hull-quartz or hull-slate'
 $onWindows = ([IO.Path]::DirectorySeparatorChar -eq '\')
 $tempRoot = if ($env:OPENSPEC_TOOLCHAIN_TEST_TMPDIR) {
     $env:OPENSPEC_TOOLCHAIN_TEST_TMPDIR
@@ -151,6 +153,7 @@ Invoke-TestCase 'Default x86_64 build installs the bundle and writes the recipe 
     param($work)
     $r = Invoke-BuildScript '-Arch x86_64' $work
     Confirm-Condition ($r.Code -eq 0) ('exit ' + $r.Code + ': ' + $r.Stderr)
+    Confirm-Condition ($r.Stdout.Contains('any sandbox wrapper (' + $expectedWrappers + ')')) 'registration hint does not name all seven Hull wrappers'
     $outDir = Join-Path (Join-Path $work 'LocalAppData') 'openspec-toolchain'
     $bundlePath = Join-Path $outDir 'openspec-2.4.1-bundle-0123456789ab.tar'
     $recipePath = Join-Path $outDir 'openspec-2.4.1.json'

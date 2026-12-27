@@ -1,5 +1,55 @@
 # Validation record
 
+## align-image-and-openspec-kits-scripts-docs-and-specs (2026-12-27)
+
+### Environment
+
+- Linux `aarch64`, Python 3.11.2, OpenSpec 2.4.1, rootless Podman without network for the test containers.
+- Host unit tests ran in a fresh private `0700` directory under the workspace `.scratch/<topic>/`, with `TMPDIR`, `HULL_TEST_TMPDIR`, `OPENSPEC_TOOLCHAIN_TEST_TMPDIR`, `HULL_REFERENCE_DIR=<workspace>/hull-core` and `OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1`.
+- PowerShell tests ran offline in `localhost/powershell:1.1.0` (PowerShell 7.6.11, non-root user, read-only kit, private tmpfs); PSScriptAnalyzer 1.25.0 ran through `hull-core/tools/powershell.sh`.
+
+### Changes
+
+- `build.sh` and `build.ps1`: the wrapper list names the seven wrappers in README order.
+- `README.md`: the bundle count is 65 npm dependencies, the `x86_64` architecture row is pinned and verified end to end, and the mirror-smoke sentence was removed.
+- `tests/test_build_sh.py`, `tests/test_readme.py` and `tests/build_ps1_tests.ps1`: wrapper-list assertions, lockfile/smoke-record README test and banner hint assertion.
+- `docs/validation.md`: moved the "Pre-fix reproduction" paragraph, unchanged, under a new `### Pre-fix reproduction` heading in the `fix-windows-recipe-permissions` record before "Follow-up results (recorded 2026-12-22)"; added this record.
+- Removed the ignored `.github/scripts/__pycache__/` directory from the working checkout.
+- `CHANGELOG.md`: three `### Fixed` entries under `## [Unreleased]`.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Task 1.1 baseline on `main` | `tests/test_build_sh.py` `16` OK; `test_bundle.py` `37` OK; `test_readme.py` `8` OK; `test_recipes.py` `9` OK; `test_reference_copy.py` `2` OK; `test_release.py` `1` OK; `test_release_payload.py` `1` OK; `test_smoke.py` `5` OK; PowerShell: `Passed: 12, failed: 0, skipped: 2`; no known session failures. |
+| Task 2.1 red: wrapper-list Python assertion | `tests/test_build_sh.py`: `Ran 16 tests`, `FAILED (failures=1)`; `test_default_build_installs_bundle_and_recipe` failed on the old list. |
+| Task 2.2 red: wrapper-list PowerShell assertion | `Passed: 11, failed: 1, skipped: 2`; `Default x86_64 build installs the bundle and writes the recipe with its path` failed with `registration hint does not name all seven Hull wrappers`. |
+| Task 2.3 green: wrapper list in both scripts | `tests/test_build_sh.py`: `Ran 16 tests`, `OK`; PowerShell: `Passed: 12, failed: 0, skipped: 2`; `grep -c hull-opal` reported 1 in each script; `bash -n build.sh` exit 0; PSScriptAnalyzer 1.25.0 exit 0 with 0 findings. |
+| Task 3.1 red: lockfile and smoke-record README test | `tests/test_readme.py`: `Ran 9 tests`, `FAILED (failures=1)`; `test_bundle_count_and_architecture_status_match_the_lockfile_and_smoke_record` failed. |
+| Task 3.2 green: README edits | `tests/test_readme.py`: `Ran 9 tests`, `OK`; Markdown check on `README.md`: `checked 1 files; problems 0`. |
+| Task 4.1: validation paragraph move | `git diff main -- docs/validation.md` adds only `### Pre-fix reproduction` and moves the paragraph unchanged (4 insertions, 2 deletions); Markdown check on `docs/validation.md`: `checked 1 files; problems 0`. |
+| Task 4.2: ignored cache removal | `.github/scripts/__pycache__/` removed; `git status --short --ignored .github/` prints nothing. |
+| Task 5.1: changelog and release metadata | `package_kit.py --check-version` printed `openspec-toolchain 1.1.0`; `--extract-notes 1.1.0` matched the unchanged `1.1.0` notes; `test_release.py`: `Ran 1 test`, `OK`; `git diff main -- CHANGELOG.md` adds only the `### Fixed` entries between `## [Unreleased]` and `## [1.1.0]`. |
+| Task 6.1: full checks on the branch | Host suite: `tests/test_build_sh.py` `16` OK; `test_bundle.py` `37` OK; `test_readme.py` `9` OK; `test_recipes.py` `9` OK; `test_reference_copy.py` `2` OK; `test_release.py` `1` OK; `test_release_payload.py` `1` OK; `test_smoke.py` `5` OK; temp directory empty. PowerShell: `Passed: 12, failed: 0, skipped: 2` (the two Windows-only cases); PSScriptAnalyzer 0 findings; `bash -n build.sh` exit 0. |
+| Task 6.2: `package_kit.py` checks and dry run | `--check-version` printed `openspec-toolchain 1.1.0`; `--check-tag v1.1.0` printed `openspec-toolchain v1.1.0`; `--extract-notes 1.1.0` matched the unchanged notes; dry run printed `Packaged openspec-toolchain-v1.1.0.tar.gz and openspec-toolchain-v1.1.0.zip (12 files)`; `sha256sum -c SHA256SUMS` reported both `OK`. Dry-run digests: tar `9b773beeac04ecf2bab34cabbf5aa33076f5cbbf57e5ac3c9dc443082bafa3cf`, zip `bd5d8bf97ab3ba619a6f166bc3020898fd8b2daa2a5114b16421244102fd491a`. |
+| Task 6.3: scope | `git diff --exit-code main -- VERSION recipes/ bundle/package-lock.json tools/bundle.py .github/ release.json release-smoke.json tests/smoke-openspec.sh` exited 0; `git diff --stat main` lists only `build.sh`, `build.ps1`, `README.md`, `CHANGELOG.md`, `docs/validation.md`, `tests/test_build_sh.py`, `tests/test_readme.py`, `tests/build_ps1_tests.ps1` and the change directory. |
+| Task 6.4: text and inventory checks | `git diff --check main` exit 0; CRLF/BOM scan on changed files reported 0 problems; Markdown check on `README.md`, `CHANGELOG.md`, `AGENTS.md` and `docs/validation.md`: `checked 4 files; problems 0`; `legacy-names.py` exit 0 with no output; `update-check.py inventory --repo openspec-toolchain` exit 0 with empty `Inventory gaps` and `Copies that differ`. |
+| Task 6.5: OpenSpec validation and archive simulation | `openspec validate align-image-and-openspec-kits-scripts-docs-and-specs --strict`: valid, exit 0; `openspec validate --all --strict`: `Totals: 3 passed, 0 failed (3 items)`, 0 errors and 0 warnings; scratch archive applied `+ 3 added, ~ 1 modified`; post-archive `openspec validate --all --strict`: `Totals: 2 passed, 0 failed (2 items)`, 0 errors and 0 warnings. |
+| Record privacy check | The new validation record contains no workstation path, personal detail or model name; the Markdown check passed on it. |
+| Task 6.7: privacy checks | `python3 -I .github/scripts/privacy.py staged` exit 0 before each commit; `python3 -I .github/scripts/privacy.py check --ref refs/heads/align-image-and-openspec-kits-scripts-docs-and-specs` exit 0 on implementation commit `d6cbbbd697d3a7e856a1751e83d5829fd765ec92` and on the final record commit. |
+
+### Unavailable in this session
+
+- **ShellCheck image:** the pinned image `docker.io/koalaman/shellcheck@sha256:f619045892a01fc24fca1f0e496db18fc4f8db6f71bd691d3042ad33bfac6514` is not present in the session engine (`podman image exists` exited 1); `bash -n build.sh` passed instead.
+- **markdownlint:** markdownlint is not installed in this session; the relative-link, anchor and GFM table-cell check replaced it and found no problem.
+- **Live image builds and Hull session smoke tests:** no live image build or live Hull session with a registered kit is available in this session; the images, recipes and smoke scripts were not changed.
+- **Windows PowerShell 5.1, the Windows read-only attribute and a Podman Machine recreation:** these checks need a Windows host, Windows PowerShell 5.1 and a recreated Podman Machine on Windows or macOS; the Linux run covers only the non-Windows paths, and the two Windows-only PowerShell cases were skipped.
+
+### Follow-up
+
+- Merge the branch locally into `main`; push only when the user asks, then confirm hosted CI `verify` on `x86_64`.
+- Archive the change after review, and verify `openspec validate --all --strict` on the archived result.
+
 ## `add-openspec-toolchain` (2026-12-08)
 
 ### Environment
@@ -118,6 +168,10 @@ Per the operator's decision, Windows host verification is not part of this chang
 - **Windows PowerShell 5.1 and PowerShell 7 on Windows**: `tests/build_ps1_tests.ps1`, including the read-only attribute assertions and the failed-replacement regression. Both cases are `-WindowsOnly` and were skipped in this Linux session; File.Replace and DrvFS attribute projection cannot be reproduced here.
 - **Windows 11 end to end**: a build and rebuild in one recipe directory with bundle reuse, `hull-opal --hull-toolchain check` and `add` on the generated recipe as-is, and `bash tests/smoke-openspec.sh` in a new session.
 
+### Pre-fix reproduction
+
+Pre-fix reproduction (operator, Windows 11, profile anonymized): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/operator/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
+
 ### Follow-up results (recorded 2026-12-22)
 
 The deferred Windows checks ran later, during family-wide work. `hull-core` `docs/validation.md` holds their results:
@@ -194,8 +248,6 @@ log.
   release moving to `skills >= 1.11.0` (`tar >= 8.1.5`).
 - Candidate `v1.1.0` packaging and operator smokes on `x86_64` and `aarch64`
   when the user starts the next kit release.
-
-Pre-fix reproduction (operator, Windows 11, profile anonymized): before the JSON was marked read-only, `hull-opal --hull-toolchain add` failed with `Toolchain recipe must be owned by caller or root and not group/other writable: /mnt/c/Users/operator/AppData/Local/openspec-toolchain/openspec-2.3.0.json`. After setting `(Get-Item -LiteralPath $recipe).IsReadOnly = $true` by hand, `check` reported "Toolchain recipe openspec 2.3.0 passes the check" and `add` installed the toolchain. This is the manual workaround that the updated `build.ps1` replaces, not verification of the automated build.
 
 ## Release v1.1.0 candidate (2026-12-21)
 
