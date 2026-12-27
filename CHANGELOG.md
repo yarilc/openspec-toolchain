@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The registration hint of `build.sh` and `build.ps1` names every Hull
+  wrapper, `hull-opal` included, in the order of `README.md`.
+- `README.md` counts the 65 npm dependencies that the bundle holds besides
+  OpenSpec, and states that the `x86_64` toolchain is verified end to end, as
+  `release-smoke.json` records for `1.1.0`.
+- `README.md` no longer mentions mirror smoke tests: the kit has none.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

@@ -86,6 +86,19 @@ class ReadmeTests(unittest.TestCase):
         self.assertNotIn('hull-ref-', README)
         self.assertIn('`hull-opal`', README)
 
+    def test_bundle_count_and_architecture_status_match_the_lockfile_and_smoke_record(self):
+        lock = json.loads((ROOT / 'bundle' / 'package-lock.json').read_text(encoding='utf-8'))
+        packages = lock['packages']
+        dependencies = [name for name in packages if name and name != 'node_modules/@fission-ai/openspec']
+        self.assertIn(f'{len(dependencies)} npm dependencies', README)
+        smoke = json.loads((ROOT / 'release-smoke.json').read_text(encoding='utf-8'))
+        rows = README.splitlines()
+        for run in smoke['runs']:
+            arch = run['arch']
+            row = next((line for line in rows if line.startswith(f'| `{arch}`')), '')
+            self.assertTrue(row.endswith('| Pinned; verified end to end |'), row or arch)
+        self.assertNotIn('Mirror smoke tests', README)
+
     def test_readme_installs_the_release_of_version(self):
         operator, heading, maintainers = README.partition(MAINTAINERS)
         self.assertTrue(heading, 'missing maintainer section')

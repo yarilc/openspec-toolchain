@@ -4,7 +4,7 @@ A toolchain kit that brings the [OpenSpec](https://github.com/Fission-AI/OpenSpe
 
 The toolchain combines:
 - the official `nodejs.org` Node.js `24.24.0` Linux archive for the session architecture, placed at `node/` and kept off `PATH`, so OpenSpec does not depend on the runtime image's Node.js;
-- the **OpenSpec bundle**: one uncompressed tar archive with OpenSpec and its 66 npm dependencies under `lib/openspec/`, and the launcher `bin/openspec`.
+- the **OpenSpec bundle**: one uncompressed tar archive with OpenSpec and its 65 npm dependencies under `lib/openspec/`, and the launcher `bin/openspec`.
 
 The bundle is built on your host from the committed npm lockfile `bundle/package-lock.json` by `tools/bundle.py`, with Python 3 only: no npm, Node.js or container engine runs, and no package script runs. Each package tarball is downloaded from `https://registry.npmjs.org/` over HTTPS and checked against its sha512 integrity value. The archive is byte-identical on every host, and the build refuses it unless its SHA-256 matches the value committed in the recipes:
 
@@ -16,7 +16,7 @@ The bundle is built on your host from the committed npm lockfile `bundle/package
 
 | Target Linux architecture | Recipe | Node.js archive | Status |
 | --- | --- | --- | --- |
-| `x86_64` (`amd64`) | `recipes/openspec.x86_64.json` | `node-v24.24.0-linux-x64.tar.xz` | Pinned; verified with `check` (end to end on `aarch64` only so far) |
+| `x86_64` (`amd64`) | `recipes/openspec.x86_64.json` | `node-v24.24.0-linux-x64.tar.xz` | Pinned; verified end to end |
 | `aarch64` (`arm64`) | `recipes/openspec.aarch64.json` | `node-v24.24.0-linux-arm64.tar.xz` | Pinned; verified end to end |
 
 Both recipes name the same bundle. `build.sh` and `build.ps1` detect the host architecture (normalizing `amd64`/`x64` to `x86_64` and `arm64` to `aarch64`) and accept `--arch` / `-Arch`. Other architectures fail before anything is downloaded or written.
@@ -261,6 +261,5 @@ Before a version is tagged, an operator runs the offline smoke tests
 `release-smoke.json`, committing only that file on the tested commit. The
 release workflow publishes nothing unless that record confirms the tagged
 version on both architectures with no other change since the tested commit.
-Mirror smoke tests are manual checks outside this gate. The shared release
-files come from hull-core; see its `docs/propagation.md`, section "Toolchain
-kits".
+The shared release files come from hull-core; see its `docs/propagation.md`,
+section "Toolchain kits".

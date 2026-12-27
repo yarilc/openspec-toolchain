@@ -11,6 +11,8 @@ import unittest
 from kit_support import (CA_PEM, Registry, bundle, fixture_kit, mode, private_dir, registry_env,
                          require_reference, run_check)
 
+# The Hull wrappers that the registration hint of both build scripts names.
+WRAPPERS = 'hull-core, hull-amber, hull-cobalt, hull-jade, hull-opal, hull-quartz or hull-slate'
 HOST_ARCH = {'x86_64': 'x86_64', 'amd64': 'x86_64', 'aarch64': 'aarch64', 'arm64': 'aarch64'}.get(os.uname().machine)
 
 
@@ -63,7 +65,7 @@ class BuildShTests(unittest.TestCase):
         # The kit's parent holds the recipe directory, so the command runs from tests/.
         self.assertIn(f"cd {shlex.quote(str(self.kit / 'tests'))} && hull-core --hull-toolchain add "
                       f'{shlex.quote(str(recipe_path))}', result.stdout)
-        self.assertIn('any sandbox wrapper', result.stdout)
+        self.assertIn(f'any sandbox wrapper ({WRAPPERS})', result.stdout)
         self.assertIn('Keep the bundle where it is', result.stdout)
         self.assertIn(f'Bundle: {installed}', result.stdout)
 
