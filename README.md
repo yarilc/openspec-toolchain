@@ -224,7 +224,7 @@ It checks that `openspec` is `/toolchains/openspec/bin/openspec` and prints `2.4
 python3 -m unittest discover -s tests -v
 ```
 
-The tests find a hull-core checkout through `HULL_REFERENCE_DIR`, or else the kit's sibling `../hull-core`, and run its offline recipe check (`setup/toolchains.py check`) on the committed recipes and on the recipes the build generates. Without a checkout that supports schema 3 those tests skip, naming the reason. The tests write below `OPENSPEC_TOOLCHAIN_TEST_TMPDIR` when it is set: use a private `0700` directory on a file system that allows executables if `/tmp` is mounted `noexec`.
+The tests find a hull checkout through `HULL_REFERENCE_DIR`, or else the kit's sibling `../hull`, and run its offline recipe check (`setup/toolchains.py check`) on the committed recipes and on the recipes the build generates. Without a checkout that supports schema 3 those tests skip, naming the reason. The tests write below `OPENSPEC_TOOLCHAIN_TEST_TMPDIR` when it is set: use a private `0700` directory on a file system that allows executables if `/tmp` is mounted `noexec`.
 
 PowerShell tests (a Python stub stands in for the assembler):
 
@@ -245,10 +245,10 @@ The assembler supports plain registry packages only. A lockfile entry that is pl
 
 ### Release steps
 
-Before tagging a release, run the full unit suite with the maintainer gate, which turns a missing or pre-schema-3 hull-core checkout into a failure:
+Before tagging a release, run the full unit suite with the maintainer gate, which turns a missing or pre-schema-3 hull checkout into a failure:
 
 ```bash
-OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull-core \
+OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE=1 HULL_REFERENCE_DIR=/path/to/hull \
     python3 -m unittest discover -s tests -v
 ```
 
@@ -261,5 +261,5 @@ Before a version is tagged, an operator runs the offline smoke tests
 `release-smoke.json`, committing only that file on the tested commit. The
 release workflow publishes nothing unless that record confirms the tagged
 version on both architectures with no other change since the tested commit.
-The shared release files come from hull-core; see its `docs/propagation.md`,
+The shared release files come from hull; see its `docs/propagation.md`,
 section "Toolchain kits".

@@ -119,7 +119,7 @@ class ReferenceDiscoveryTests(unittest.TestCase):
         return path
 
     def test_override_comes_before_the_sibling(self):
-        sibling = self.checkout('hull-core')
+        sibling = self.checkout('hull')
         override = self.checkout('elsewhere')
         self.assertEqual(reference_checkout({'HULL_REFERENCE_DIR': str(override)}, self.kit), (override, None))
         self.assertEqual(reference_checkout({}, self.kit), (sibling, None))
@@ -130,10 +130,10 @@ class ReferenceDiscoveryTests(unittest.TestCase):
                 recorder = self.Recorder()
                 self.assertIsNone(require_reference(recorder, env, self.kit))
                 self.assertEqual(recorder.calls[0][0], kind)
-                self.assertIn('is not a hull-core checkout', recorder.calls[0][1])
+                self.assertIn('is not a hull checkout', recorder.calls[0][1])
 
     def test_checkout_without_schema_3_is_unsupported(self):
-        self.checkout('hull-core', schema3=False)
+        self.checkout('hull', schema3=False)
         recorder = self.Recorder()
         require_reference(recorder, {kit_support.REQUIRE_REFERENCE_ENV: '1'}, self.kit)
         self.assertEqual(recorder.calls[0][0], 'fail')
