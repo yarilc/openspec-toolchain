@@ -1,6 +1,7 @@
 """Shared helpers for the kit's unit tests: synthetic packages, lockfiles, a
 local HTTPS registry with a test CA, and private temporary kit copies."""
 
+import atexit
 import base64
 import hashlib
 import http.server
@@ -139,7 +140,7 @@ def registry_env(registry, **extra):
 
 
 def path_is_trusted(path):
-    """True when path and every existing ancestor pass hull-core's trusted()."""
+    """True when path and every existing ancestor pass hull's trusted()."""
     uid = os.getuid()
     resolved = Path(path).resolve(strict=False)
     for candidate in (Path(path), *Path(path).parents, resolved, *resolved.parents):
@@ -251,23 +252,51 @@ def mode(path):
 
 
 # ---------------------------------------------------------------------------
-# hull-core reference checkout (design D9)
+# hull reference checkout (design D9)
 
 REQUIRE_REFERENCE_ENV = 'OPENSPEC_TOOLCHAIN_REQUIRE_REFERENCE'
+_ASSEMBLED_REFERENCES = {}
+
+
+def _resolve_reference_tree(checkout):
+    """Return an assembled hull-core tree when checkout is the hull monorepo."""
+    if (checkout / 'agent' / 'profile.json').is_file():
+        return checkout
+    if not (
+        (checkout / 'tools' / 'assemble.py').is_file()
+        and (checkout / 'products' / 'hull-core' / 'agent' / 'profile.json').is_file()
+    ):
+        return checkout
+    key = str(checkout.resolve())
+    cached = _ASSEMBLED_REFERENCES.get(key)
+    if cached is not None and (cached / 'agent' / 'profile.json').is_file():
+        return cached
+    dest = Path(tempfile.mkdtemp(prefix='hull-ref-'))
+    os.chmod(dest, 0o700)
+    atexit.register(shutil.rmtree, dest, True)
+    subprocess.run(
+        [sys.executable, '-I', str(checkout / 'tools' / 'assemble.py'), 'build', 'hull-core', '--output', str(dest)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    tree = dest / 'hull-core'
+    _ASSEMBLED_REFERENCES[key] = tree
+    return tree
 
 
 def reference_checkout(env=None, kit=ROOT):
-    """(checkout, None) for a hull-core checkout with schema 3, else (None, reason)."""
+    """(checkout, None) for a hull checkout with schema 3, else (None, reason)."""
     env = os.environ if env is None else env
     candidates = []
     override = env.get('HULL_REFERENCE_DIR', '').strip()
     if override:
         candidates.append(Path(override))
-    candidates.append(kit.parent / 'hull-core')
+    candidates.append(kit.parent / 'hull')
     reasons = []
     for candidate in candidates:
         if not (candidate / 'setup' / 'toolchains.py').is_file():
-            reasons.append(f'{candidate} is not a hull-core checkout')
+            reasons.append(f'{candidate} is not a hull checkout')
         elif not (candidate / 'setup' / 'family-paths.json').is_file():
             reasons.append(f'{candidate} does not support schema 3 recipes (no setup/family-paths.json)')
         else:
@@ -280,15 +309,15 @@ def require_reference(testcase, env=None, kit=ROOT):
     env = os.environ if env is None else env
     checkout, reason = reference_checkout(env, kit)
     if checkout is not None:
-        return checkout
-    message = f'no usable hull-core checkout for the recipe check: {reason}; set HULL_REFERENCE_DIR'
+        return _resolve_reference_tree(checkout)
+    message = f'no usable hull checkout for the recipe check: {reason}; set HULL_REFERENCE_DIR'
     if env.get(REQUIRE_REFERENCE_ENV) == '1':
         testcase.fail(message)
     testcase.skipTest(message)
 
 
 def run_check(testcase, checkout, recipe_bytes):
-    """Run hull-core's offline recipe check on a private copy of a recipe."""
+    """Run hull's offline recipe check on a private copy of a recipe."""
     work = private_dir(testcase, prefix='openspec-tc-check-')
     recipes, cwd, home = work / 'recipes', work / 'cwd', work / 'home'
     for directory in (recipes, cwd, home):
