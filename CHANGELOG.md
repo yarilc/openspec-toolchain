@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The shared release files (`.github/scripts/`, `.github/workflows/` and
+  `tests/test_reference_copy.py`) moved from `kit-ref-6` to `kit-ref-9`
+  (through `kit-ref-7` and `kit-ref-8`), following the monorepo's rename from
+  `hull-core` to `hull`.
+- The recipe check tests now use a `hull` checkout (`HULL_REFERENCE_DIR`, or
+  else the sibling `hull`).
+
 ### Fixed
 
 - The registration hint of `build.sh` and `build.ps1` names every Hull
@@ -15,6 +24,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenSpec, and states that the `x86_64` toolchain is verified end to end, as
   `release-smoke.json` records for `1.1.0`.
 - `README.md` no longer mentions mirror smoke tests: the kit has none.
+- `README.md` names the seven Hull products, the library and snapshot paths on
+  macOS and Windows, host CA trust in `--hull-setup` and `--hull-install`, the
+  `hull` Podman Machine (instead of a running machine), the recreation steps
+  on macOS and Windows, and `tests\build_ps1_tests.ps1` on both Windows test
+  commands (plus `pwsh` on Linux or macOS).
+- `tests/test_readme.py` accepts `--hull-install` as a wrapper option.
+- The `check_trusted_dir` docstring in `build.sh` and the spec requirement
+  name `hull` instead of `hull-core`, and the example version in
+  `tools/update-lock.sh` is `2.4.1`.
 
 ## [1.1.0] - 2026-12-21
 
