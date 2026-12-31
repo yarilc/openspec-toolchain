@@ -1,6 +1,6 @@
 # openspec-toolchain
 
-A toolchain kit that brings the [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`@fission-ai/openspec` `2.4.1`) into the shared sandbox toolchain library of the hull wrappers (`hull-core` and its sibling wrappers). The runtime image no longer ships OpenSpec; this kit replaces it.
+A toolchain kit that brings the [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`@fission-ai/openspec` `2.4.1`) into the shared sandbox toolchain library of the seven Hull products. The runtime image no longer ships OpenSpec; this kit replaces it.
 
 The toolchain combines:
 - the official `nodejs.org` Node.js `24.24.0` Linux archive for the session architecture, placed at `node/` and kept off `PATH`, so OpenSpec does not depend on the runtime image's Node.js;
@@ -46,12 +46,12 @@ The wrapper mounts each state path at its native place in the session home (`~/.
 
 ## Operators
 
-Every sandbox wrapper (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) shares one host toolchain library. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.4.1.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
+Every Hull product (`hull-core`, `hull-amber`, `hull-cobalt`, `hull-jade`, `hull-opal`, `hull-quartz` or `hull-slate`) shares one toolchain library. The extracted toolchains live on the host on Linux and standalone WSL2, and inside the `hull` Podman Machine on macOS and Windows; there, the wrappers keep each registered recipe on the host under `~/.config/hull/shared/toolchains/` or `%USERPROFILE%\.config\hull\shared\toolchains\`, for `--hull-toolchain restore`. `build.sh` (Linux, standalone WSL2, macOS) and `build.ps1` (Windows PowerShell 5.1 and 7) build the bundle and install it, with the architecture-matched recipe `openspec-2.4.1.json`, in a private directory outside the kit. They never call Podman and never change the toolchain library: you register the recipe with the command they print.
 
 Prerequisites on every platform:
 - **a Hull wrapper at `v1.1.0` or later**, which supports schema 3 recipes. Older wrappers refuse the recipe and name the schema;
 - **Python 3.9 or later** on the host, including Windows, where hull itself does not need Python;
-- HTTPS access to `registry.npmjs.org` during the build and to `nodejs.org` during `--hull-toolchain add`. On a network that re-signs TLS, pass the CA bundle with `--ca-bundle FILE` / `-CaBundle FILE` for the build, and enable host CA trust in `--hull-setup` for `add`;
+- HTTPS access to `registry.npmjs.org` during the build and to `nodejs.org` during `--hull-toolchain add`. On a network that re-signs TLS, pass the CA bundle with `--ca-bundle FILE` / `-CaBundle FILE` for the build, and enable host CA trust in `--hull-setup`, or `--hull-install` on Windows, for `add`;
 - about 120 MB of library space per toolchain, mostly Node.js. The bundle file itself is about 17 MB.
 
 **Keep this kit and the recipe directory outside every sandbox workspace, and do not run `add` from your home directory.** `--hull-toolchain add` refuses files inside the directory it runs from. Run the commands as the build prints them.
@@ -111,7 +111,7 @@ Any wrapper works in place of `hull-core`.
 
 #### Install from a release
 
-From a native macOS terminal, with a running Podman Machine and a configured macOS wrapper, download the release into `~/kits`, verify it and extract it (macOS uses `shasum -a 256` for the checksum):
+From a native macOS terminal, with the `hull` Podman Machine that a wrapper's `--hull-setup` creates (it may be stopped: the wrappers start and stop it), download the release into `~/kits`, verify it and extract it (macOS uses `shasum -a 256` for the checksum):
 
 ```bash
 mkdir -p ~/kits && cd ~/kits
@@ -132,9 +132,11 @@ cd ~/kits/openspec-toolchain-v1.1.0
 
 `build.sh` selects `recipes/openspec.aarch64.json` and installs into `~/.config/openspec-toolchain`. Keep the kit and the recipe directory under your home directory, which the Podman Machine shares at the same path, so `add` can read the bundle. Run the printed command from the macOS terminal.
 
+If you recreate the Podman Machine, accept the restore that `--hull-setup` offers, or run `hull-core --hull-toolchain restore`: it reads the bundle again from the same path. The toolchain state under `~/.config/hull/shared/` survives.
+
 ### Windows (Podman Machine)
 
-Prerequisites: a running Podman Machine with the WSL provider and a configured wrapper; Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for example `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`); Python 3.9 or later from python.org, found as `py -3` or `python`; the kit and the recipe directory on a local drive letter (`C:\...`; UNC paths are refused).
+Prerequisites: `podman.exe` with WSL, and the `hull` Podman Machine that a wrapper's `--hull-install` or `--hull-setup` creates (it may be stopped); Windows PowerShell 5.1 or PowerShell 7 allowing local scripts (for example `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`); Python 3.9 or later from python.org, found as `py -3` or `python`; the kit and the recipe directory on a local drive letter (`C:\...`; UNC paths are refused).
 
 #### Install from a release
 
@@ -171,7 +173,7 @@ Set-Location -LiteralPath 'C:\Kits\openspec-toolchain-v1.1.0'
 hull-core --hull-toolchain add 'C:\Users\me\AppData\Local\openspec-toolchain\openspec-2.4.1.json'
 ```
 
-If you recreate the Podman Machine, run `hull-core --hull-toolchain restore`: it reads the bundle again from the same path. The toolchain state is on the Windows host and survives.
+If you recreate the Podman Machine, accept the restore that `--hull-setup` offers, or run `hull-core --hull-toolchain restore`: it reads the bundle again from the same path. The toolchain state on the Windows host survives.
 
 ### Managing the toolchain
 
@@ -230,8 +232,10 @@ PowerShell tests (a Python stub stands in for the assembler):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\build_ps1_tests.ps1
-pwsh -NoProfile -File tests/build_ps1_tests.ps1
+pwsh -NoProfile -File tests\build_ps1_tests.ps1
 ```
+
+On Linux or macOS with PowerShell 7, run `pwsh -NoProfile -File tests/build_ps1_tests.ps1`.
 
 ### Updating OpenSpec
 

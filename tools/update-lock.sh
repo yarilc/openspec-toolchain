@@ -29,7 +29,7 @@ while (($#)); do
         *) [[ -z "$version" ]] || die 'give one version'; version=$1; shift ;;
     esac
 done
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'give the OpenSpec version, for example 2.3.0'
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'give the OpenSpec version, for example 2.4.1'
 command -v npm >/dev/null || die 'npm is not installed'
 command -v python3 >/dev/null || die 'python3 is not installed'
 

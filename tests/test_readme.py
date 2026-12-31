@@ -29,7 +29,7 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(options, {'--arch', '--recipe-dir', '--ca-bundle', '--no-register-hint'})
         for option in options:
             self.assertIn(f'`{option}', README)
-        for option in set(re.findall(r'`(--[a-z][a-z-]+)', README)) - {'--hull-toolchain', '--hull-setup'}:
+        for option in set(re.findall(r'`(--[a-z][a-z-]+)', README)) - {'--hull-toolchain', '--hull-setup', '--hull-install'}:
             self.assertIn(option, options | {'--ignore-scripts', '--omit', '--no-bin-links'},
                           f'README documents an unknown option {option}')
 

@@ -102,7 +102,7 @@ def is_same_or_inside(path, root):
 
 
 def check_trusted_dir(target):
-    """Mirror hull-core/setup/common.py:trusted() before creating or writing files."""
+    """Mirror hull/setup/common.py:trusted() before creating or writing files."""
     uid = os.getuid()
     resolved = target.resolve(strict=False)
     for candidate in (target, *target.parents, resolved, *resolved.parents):
